@@ -1,4 +1,4 @@
-# Nihongo Studio (日本語スタジオ)
+# KanaBridge (カナブリッジ)
 
 A lightweight Japanese learning and translation web app built with HTML, CSS, and vanilla JavaScript.
 
