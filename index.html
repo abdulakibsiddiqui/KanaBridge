@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nihongo Studio — Japanese Learning &amp; Translator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">日</span>
+        <div>
+          <h1>Nihongo Studio</h1>
+          <p class="subtitle">Translate &amp; Learn Japanese</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Primary sections">
+        <button class="nav-tab active" data-tab="translate">
+          <span class="tab-jp">翻訳</span>
+          <span>Translator</span>
+        </button>
+        <button class="nav-tab" data-tab="kana">
+          <span class="tab-jp">仮名</span>
+          <span>Kana Lab</span>
+        </button>
+        <button class="nav-tab" data-tab="vocab">
+          <span class="tab-jp">単語</span>
+          <span>Flashcards</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="theme-toggle" class="icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode">
+          ☾
+        </button>
+        <button id="settings-toggle" class="pill-btn" title="Translation engine settings">
+          ⚙ Engine
+        </button>
+      </div>
+    </header>
+
+    <!-- Optional Gemini API Key Drawer -->
+    <aside id="settings-drawer" class="settings-drawer hidden" aria-label="Translation Engine Settings">
+      <div class="settings-inner">
+        <div>
+          <h3>Translation Engine</h3>
+          <p class="muted">
+            Works out-of-the-box with the built-in phrasebook + MyMemory API. Optionally add a
+            <strong>Gemini API Key</strong> (stored only in your browser) for natural phrasing, romaji, and grammar notes.
+          </p>
+        </div>
+        <div class="settings-controls">
+          <input
+            id="gemini-key-input"
+            type="password"
+            placeholder="Optional: Paste Gemini API key (AIza...)"
+            autocomplete="off"
+          />
+          <button id="save-key-btn" class="primary-btn">Save Key</button>
+          <button id="clear-key-btn" class="ghost-btn">Clear</button>
+        </div>
+        <span id="engine-status" class="engine-badge">Active: Built-in + MyMemory</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- ==================== TRANSLATOR TAB ==================== -->
+      <section id="tab-translate" class="tab-panel active">
+        <div class="panel-header">
+          <div>
+            <h2>Smart Japanese Translator</h2>
+            <p class="muted">Translate between English and Japanese, listen to native pronunciation, and save phrases to your deck.</p>
+          </div>
+          <div class="direction-bar">
+            <span id="src-lang-label" class="lang-pill">English</span>
+            <button id="swap-lang-btn" class="icon-btn" title="Swap languages" aria-label="Swap languages">⇄</button>
+            <span id="tgt-lang-label" class="lang-pill accent">日本語 (Japanese)</span>
+          </div>
+        </div>
+
+        <div class="translator-grid">
+          <div class="card io-card">
+            <div class="card-top">
+              <span class="card-label" id="input-label">Type English</span>
+              <div class="card-actions">
+                <button id="clear-input-btn" class="text-btn">Clear</button>
+              </div>
+            </div>
+            <textarea
+              id="translate-input"
+              rows="5"
+              placeholder="Try: &quot;Excuse me, where is the train station?&quot; or &quot;I am learning Japanese.&quot;"
+            ></textarea>
+            <div class="quick-phrases">
+              <span class="muted small">Try:</span>
+              <button class="chip" data-phrase="Hello, nice to meet you">Hello, nice to meet you</button>
+              <button class="chip" data-phrase="How much is this?">How much is this?</button>
+              <button class="chip" data-phrase="Where is the train station?">Where is the train station?</button>
+              <button class="chip" data-phrase="Thank you very much">Thank you very much</button>
+              <button class="chip" data-phrase="I am learning Japanese">I am learning Japanese</button>
+            </div>
+            <div class="io-footer">
+              <span id="char-count" class="muted small">0 / 500</span>
+              <button id="translate-btn" class="primary-btn">Translate →</button>
+            </div>
+          </div>
+
+          <div class="card io-card output-card">
+            <div class="card-top">
+              <span class="card-label" id="output-label">Japanese Translation</span>
+              <div class="card-actions">
+                <button id="speak-btn" class="pill-btn small-btn" title="Listen in Japanese">🔊 Listen</button>
+                <button id="speak-slow-btn" class="pill-btn small-btn" title="Listen slowly (0.65x)">🐢 Slow</button>
+                <button id="copy-btn" class="text-btn">Copy</button>
+              </div>
+            </div>
+
+            <div id="translate-output" class="output-main jp-text">
+              <span class="placeholder-text">Translation will appear here...</span>
+            </div>
+
+            <div id="romaji-output" class="romaji-line hidden"></div>
+            <div id="meaning-output" class="meaning-line hidden"></div>
+            <div id="notes-output" class="notes-box hidden"></div>
+
+            <div class="io-footer">
+              <span id="translation-source" class="muted small">Ready</span>
+              <button id="save-phrase-btn" class="secondary-btn" disabled>+ Save to Flashcards</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card history-card">
+          <div class="card-top">
+            <h3>Recent Translations</h3>
+            <button id="clear-history-btn" class="text-btn">Clear history</button>
+          </div>
+          <div id="history-list" class="history-list">
+            <p class="muted small">Your recent translations will appear here.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== KANA LAB TAB ==================== -->
+      <section id="tab-kana" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Kana Lab (Hiragana &amp; Katakana)</h2>
+            <p class="muted">Click any character to hear it spoken and see a memory tip, or switch to Quiz mode.</p>
+          </div>
+          <div class="segmented-control" role="group" aria-label="Kana mode">
+            <button class="seg-btn active" data-kana-mode="hiragana">Hiragana ひらがな</button>
+            <button class="seg-btn" data-kana-mode="katakana">Katakana カタカナ</button>
+            <button class="seg-btn" data-kana-mode="quiz">Quiz Mode 🎯</button>
+          </div>
+        </div>
+
+        <div id="kana-chart-view" class="kana-layout">
+          <div class="card kana-grid-card">
+            <div id="kana-grid" class="kana-grid"></div>
+          </div>
+
+          <aside class="card kana-detail-card" id="kana-detail">
+            <div class="detail-char jp-text" id="detail-char">あ</div>
+            <div class="detail-romaji" id="detail-romaji">a</div>
+            <button id="detail-speak-btn" class="primary-btn full-width">🔊 Pronounce</button>
+            <div class="detail-meta">
+              <div class="meta-row">
+                <span class="muted small">Memory tip</span>
+                <p id="detail-tip">Looks like an 'a' with a loop — "a" as in "ah!"</p>
+              </div>
+              <div class="meta-row">
+                <span class="muted small">Example word</span>
+                <p id="detail-example" class="jp-text">あさ (asa) — morning</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div id="kana-quiz-view" class="card quiz-card hidden">
+          <div class="quiz-top">
+            <span class="muted">Identify the sound for this character</span>
+            <div class="quiz-stats">
+              <span class="stat-pill">Streak: <strong id="quiz-streak">0</strong></span>
+              <span class="stat-pill">Score: <strong id="quiz-score">0</strong>/<span id="quiz-total">0</span></span>
+            </div>
+          </div>
+          <div id="quiz-prompt" class="quiz-prompt jp-text">あ</div>
+          <div id="quiz-options" class="quiz-options"></div>
+          <p id="quiz-feedback" class="quiz-feedback"></p>
+        </div>
+      </section>
+
+      <!-- ==================== FLASHCARDS TAB ==================== -->
+      <section id="tab-vocab" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Vocabulary &amp; Flashcards</h2>
+            <p class="muted">Practice essential Japanese words or review phrases you saved from the translator.</p>
+          </div>
+          <div class="deck-selector">
+            <label for="deck-select" class="muted small">Deck:</label>
+            <select id="deck-select">
+              <option value="greetings">Greetings &amp; Essentials</option>
+              <option value="travel">Travel &amp; Directions</option>
+              <option value="food">Food &amp; Dining</option>
+              <option value="numbers">Numbers &amp; Time</option>
+              <option value="saved">My Saved Phrases</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flashcard-stage">
+          <div class="progress-bar-wrap">
+            <div id="deck-progress-bar" class="progress-bar-fill"></div>
+          </div>
+          <div class="deck-counter muted small" id="deck-counter">Card 1 of 10</div>
+
+          <div id="flashcard" class="flashcard" tabindex="0" role="button" aria-label="Flip flashcard">
+            <div class="flashcard-inner">
+              <div class="flashcard-face flashcard-front">
+                <span class="card-badge" id="fc-category">Greetings</span>
+                <div class="fc-jp jp-text" id="fc-jp">こんにちは</div>
+                <div class="fc-romaji" id="fc-romaji">konnichiwa</div>
+                <span class="muted small flip-hint">Click or press Space to reveal meaning</span>
+              </div>
+              <div class="flashcard-face flashcard-back">
+                <span class="card-badge">Meaning</span>
+                <div class="fc-en" id="fc-en">Hello / Good afternoon</div>
+                <div class="fc-note muted" id="fc-note">Standard daytime greeting used with anyone.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fc-controls">
+            <button id="fc-prev-btn" class="ghost-btn">← Previous</button>
+            <button id="fc-speak-btn" class="pill-btn">🔊 Listen</button>
+            <button id="fc-flip-btn" class="secondary-btn">Flip Card</button>
+            <button id="fc-next-btn" class="primary-btn">Next →</button>
+          </div>
+        </div>
+
+        <div class="card vocab-list-card">
+          <div class="card-top">
+            <h3>All Cards in This Deck</h3>
+            <span class="muted small">Click any row to hear it</span>
+          </div>
+          <div id="vocab-table" class="vocab-table"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
