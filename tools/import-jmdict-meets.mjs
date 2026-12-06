@@ -93,6 +93,9 @@ for (const match of xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
   if (entry) candidateEntries.push(entry);
 }
 
+const preferredMeetExamples = new Map([
+  ["kana:hiragana:304f", { sourceId: "1578850", reading: "いく" }]
+]);
 const wordsById = new Map();
 const examples = [];
 const missing = [];
@@ -126,7 +129,17 @@ for (const lesson of unit.lessons) {
       a.entry.entrySeq - b.entry.entrySeq
     );
 
-    const choice = options.find((option) => !selected.has(`${option.entry.id}:${option.reading}`));
+    const preferred = preferredMeetExamples.get(id);
+    const choice = preferred
+      ? options.find((option) =>
+        option.entry.entrySeq === Number(preferred.sourceId) &&
+        option.reading === preferred.reading &&
+        !selected.has(`${option.entry.id}:${option.reading}`)
+      )
+      : options.find((option) => !selected.has(`${option.entry.id}:${option.reading}`));
+    if (preferred && !choice) {
+      throw new Error(`Preferred JMdict example is no longer eligible for ${id}: ${preferred.reading}`);
+    }
     if (!choice) {
       missing.push({ kanaId: id, character: item.character });
       continue;

@@ -19,6 +19,8 @@ Open `http://localhost:4173`. On the first online visit, the service worker cach
 - `data/kana.json` — stable Unicode-based Hiragana IDs and standard Hepburn readings.
 - `data/lessons.json` — ordered lessons, new item IDs, separate five-item test prompts, and unit Test out rules.
 - `data/meet-words.json` — sourced JMdict example words and lesson-specific readings.
+- `data/mnemonics.json` — original English memory-tip drafts for review.
+- `data/MEET-WORDS-REVIEW.md` — the complete sourced Meet-word list and meanings for review.
 - `data/kanjivg.json` and `data/strokes/` — licensed stroke-order mappings and SVGs.
 - `data/sources.json`, `data/NOTICE.md` — versions, attribution, and license details.
 - `data/manifest.json` — offline precache list.

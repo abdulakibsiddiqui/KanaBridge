@@ -379,21 +379,6 @@
       "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
     },
     {
-      "id": "word:jmdict:1151230",
-      "sourceId": "1151230",
-      "sourceDataset": "JMdict_e",
-      "readings": [
-        "あく"
-      ],
-      "gloss": "evil",
-      "commonTags": [
-        "ichi1",
-        "news1"
-      ],
-      "license": "CC BY-SA 4.0",
-      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
-    },
-    {
       "id": "word:jmdict:1154230",
       "sourceId": "1154230",
       "sourceDataset": "JMdict_e",
@@ -1079,6 +1064,21 @@
       "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
     },
     {
+      "id": "word:jmdict:1578850",
+      "sourceId": "1578850",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "いく",
+        "ゆく"
+      ],
+      "gloss": "to go",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
       "id": "word:jmdict:1591990",
       "sourceId": "1591990",
       "sourceDataset": "JMdict_e",
@@ -1132,8 +1132,8 @@
     },
     {
       "kanaId": "kana:hiragana:304f",
-      "wordId": "word:jmdict:1151230",
-      "reading": "あく"
+      "wordId": "word:jmdict:1578850",
+      "reading": "いく"
     },
     {
       "kanaId": "kana:hiragana:3051",

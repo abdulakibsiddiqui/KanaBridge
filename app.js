@@ -14,7 +14,7 @@ import {
 
 const STORAGE_KEY = "kanabridge_course_v1";
 const THEME_KEY = "nihongo_theme";
-const APP_SCREENS = ["path", "lesson", "result", "review", "progress", "credits"];
+const APP_SCREENS = ["path", "lesson", "result", "review", "progress", "settings"];
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 const byId = (id) => document.getElementById(id);
@@ -22,6 +22,7 @@ const byId = (id) => document.getElementById(id);
 let kanaData;
 let lessonsData;
 let meetWordsData;
+let mnemonicsData;
 let kanjiVGData;
 let sourcesData;
 let progress;
@@ -31,9 +32,11 @@ let lastResult = null;
 let dataById;
 let wordsById;
 let meetExamplesByKana;
+let mnemonicsById;
 let unit;
 let lessonById;
-let strokeObject;
+let strokeInline;
+let strokeRequestId = 0;
 let traceContext;
 let traceDrawing = false;
 let traceHasInk = false;
@@ -154,6 +157,7 @@ function setScreen(screen) {
   if (!APP_SCREENS.includes(screen)) return;
   activeScreen = screen;
   document.documentElement.dataset.screen = screen;
+  window.scrollTo(0, 0);
   for (const candidate of APP_SCREENS) {
     const panel = byId(`screen-${candidate}`);
     panel?.classList.toggle("active", candidate === screen);
@@ -169,7 +173,7 @@ function setScreen(screen) {
   if (screen === "path") renderPath();
   if (screen === "review") renderReview();
   if (screen === "progress") renderProgress();
-  if (screen === "credits") renderCredits();
+  if (screen === "settings") renderSettings();
   updateBackgroundScene();
 }
 
@@ -195,9 +199,6 @@ function renderPath() {
   byId("path-progress-label").textContent = `${passedCount} of ${kanaData.items.length}`;
   byId("path-progress-fill").style.width = `${(passedCount / kanaData.items.length) * 100}%`;
   byId("path-progressbar").setAttribute("aria-valuenow", String(passedCount));
-  byId("daily-limit").value = String(limit);
-  byId("practice-anyway-toggle").checked = progress.settings.practiceAnyway;
-  byId("calm-mode-toggle").checked = progress.settings.calmMode;
   byId("continue-btn").textContent = isResumingTestOut
     ? "Continue Test out"
     : upcoming ? "Continue" : dueItems.length ? "Review due kana" : "Path complete";
@@ -220,6 +221,12 @@ function renderPath() {
   for (const button of map.querySelectorAll("[data-lesson-id]")) {
     button.addEventListener("click", () => startLesson(button.dataset.lessonId));
   }
+}
+
+function renderSettings() {
+  byId("daily-limit").value = String(progress.settings.dailyNewLimit);
+  byId("practice-anyway-toggle").checked = progress.settings.practiceAnyway;
+  byId("calm-mode-toggle").checked = progress.settings.calmMode;
 }
 
 function newLessonSession(lessonId) {
@@ -350,11 +357,11 @@ function renderMeet(lesson, session) {
     showMeetGate();
     byId("meet-kana").textContent = item.character;
     byId("meet-romaji").textContent = item.hepburn ?? "";
+    byId("meet-mnemonic").textContent = mnemonicsById.get(itemId);
     byId("meet-small-use").classList.toggle("hidden", item.kind !== "sokuon");
     byId("meet-small-use").textContent = item.kind === "sokuon" ? "This small mark doubles the consonant that follows." : "";
     byId("meet-word").classList.add("hidden");
     byId("pattern-card").classList.toggle("hidden", !(lesson.patterns?.length));
-    byId("audio-status").textContent = "";
     setStroke(itemId);
     return;
   }
@@ -364,6 +371,7 @@ function renderMeet(lesson, session) {
 
   byId("meet-kana").textContent = item.character;
   byId("meet-romaji").textContent = item.hepburn ?? "";
+  byId("meet-mnemonic").textContent = mnemonicsById.get(itemId);
   byId("meet-small-use").classList.toggle("hidden", item.kind !== "sokuon");
   byId("meet-small-use").textContent = item.kind === "sokuon" ? "This small mark doubles the consonant that follows." : "";
   const example = meetExamplesByKana.get(itemId);
@@ -383,33 +391,54 @@ function renderMeet(lesson, session) {
 
   byId("meet-next").textContent = session.meetIndex + 1 < lesson.newItems.length ? "Next kana" : "Start Practice";
   setStroke(itemId);
-  updateAudioAvailability();
 }
 
-function setStroke(itemId) {
+async function setStroke(itemId) {
+  const requestId = ++strokeRequestId;
+  strokeInline = byId("stroke-inline");
+  const stage = byId("meet-glyph-stage");
+  strokeInline.replaceChildren();
+  stage.classList.remove("has-stroke-art");
+  byId("stroke-status").textContent = "";
   const relativePath = kanjiVGData.strokes[itemId];
+  strokeInline.setAttribute("aria-label", `Animated stroke order for ${itemFor(itemId).character}`);
   if (!relativePath) {
-    byId("stroke-status").textContent = "Stroke artwork is not available for this item.";
+    byId("stroke-status").textContent = "Stroke order isn't available here, but the kana is ready to study.";
     return;
   }
-  byId("stroke-status").textContent = "";
-  strokeObject = byId("stroke-object");
-  strokeObject.onload = animateStrokeOrder;
-  strokeObject.onerror = () => {
-    byId("stroke-status").textContent = "Stroke artwork could not be loaded. Check the offline course files.";
-  };
-  strokeObject.data = `./data/${relativePath}`;
+  try {
+    const response = await fetch(`./data/${relativePath}`);
+    if (!response.ok) throw new Error(`Stroke artwork returned ${response.status}.`);
+    const source = await response.text();
+    const svgStart = source.indexOf("<svg");
+    const svgMarkup = svgStart < 0 ? "" : source.slice(svgStart).trimStart();
+    if (!svgMarkup.startsWith("<svg")) throw new Error("Stroke artwork has no SVG root.");
+    const parsed = new DOMParser().parseFromString(svgMarkup, "image/svg+xml");
+    const svg = parsed.documentElement;
+    if (svg.localName !== "svg" || parsed.querySelector("parsererror")) {
+      throw new Error("Stroke artwork is not valid SVG.");
+    }
+    const paths = [...svg.querySelectorAll("path[id]")].filter((path) => /-s\d+$/.test(path.id));
+    if (paths.length === 0) throw new Error("Stroke artwork has no ordered paths.");
+    if (requestId !== strokeRequestId) return;
+    strokeInline.replaceChildren(document.importNode(svg, true));
+    stage.classList.add("has-stroke-art");
+    animateStrokeOrder();
+  } catch (error) {
+    if (requestId !== strokeRequestId) return;
+    console.error("Could not load KanjiVG stroke artwork.", error);
+    strokeInline.replaceChildren();
+    stage.classList.remove("has-stroke-art");
+    byId("stroke-status").textContent = "Stroke order couldn't load. Your kana is still here to study.";
+  }
 }
 
 function animateStrokeOrder() {
-  const svgDocument = strokeObject?.contentDocument;
-  if (!svgDocument) {
-    byId("stroke-status").textContent = "Stroke artwork could not be opened.";
-    return;
-  }
-  const paths = [...svgDocument.querySelectorAll("path")].filter((path) => /-s\d+$/.test(path.id));
+  const paths = [...strokeInline.querySelectorAll("path[id]")].filter((path) => /-s\d+$/.test(path.id));
   if (paths.length === 0) {
-    byId("stroke-status").textContent = "No ordered strokes were found in this SVG.";
+    byId("meet-glyph-stage").classList.remove("has-stroke-art");
+    strokeInline.replaceChildren();
+    byId("stroke-status").textContent = "Stroke order couldn't load. Your kana is still here to study.";
     return;
   }
   try {
@@ -433,7 +462,10 @@ function animateStrokeOrder() {
     });
     byId("stroke-status").textContent = "";
   } catch (error) {
-    byId("stroke-status").textContent = `Stroke animation is unavailable: ${error.message}`;
+    console.error("Could not animate KanjiVG stroke artwork.", error);
+    byId("meet-glyph-stage").classList.remove("has-stroke-art");
+    strokeInline.replaceChildren();
+    byId("stroke-status").textContent = "Stroke order couldn't load. Your kana is still here to study.";
   }
 }
 
@@ -534,7 +566,7 @@ function renderTest(promptIds, session, type) {
   byId("test-eyebrow").textContent = type === "test-out" ? "UNIT TEST OUT" : "SCORED TEST";
   byId("test-instruction").textContent = item.kind === "sokuon"
     ? "What does this small mark do?"
-    : "Choose the Hepburn reading";
+    : "Which sound is this?";
   byId("test-kana").textContent = item.character;
   byId("test-listen").disabled = item.kind === "sokuon";
   byId("test-options").innerHTML = choices.map((choice) => {
@@ -578,7 +610,6 @@ function renderTest(promptIds, session, type) {
       renderTest(promptIds, session, type);
     });
   }
-  updateAudioAvailability("test-audio-status");
 }
 
 function renderTestOut() {
@@ -701,11 +732,7 @@ function continuePractice() {
 }
 
 function revealStrokeReplay() {
-  if (strokeObject?.data) {
-    const path = strokeObject.data;
-    strokeObject.data = "";
-    requestAnimationFrame(() => { strokeObject.data = path; });
-  }
+  if (strokeInline?.querySelector("path[id$='-s1']")) animateStrokeOrder();
 }
 
 function dueReviewItems() {
@@ -842,29 +869,93 @@ function renderCredits() {
   `).join("");
 }
 
-function updateAudioAvailability(statusId = "audio-status") {
-  const status = byId(statusId);
-  if (!status) return;
-  if (!("speechSynthesis" in window)) {
-    status.textContent = "Japanese audio is unavailable in this browser.";
-    return;
+function exportProgress() {
+  try {
+    const blob = new Blob([`${JSON.stringify(progress, null, 2)}\n`], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "kanabridge-progress.json";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    byId("settings-status").textContent = "Progress exported to a JSON file.";
+  } catch (error) {
+    byId("settings-status").textContent = `Progress could not be exported: ${error.message}`;
+    byId("settings-status").classList.add("status-error");
   }
-  const voices = window.speechSynthesis.getVoices();
-  const hasJapanese = voices.some((voice) => voice.lang?.toLowerCase().startsWith("ja"));
-  status.textContent = hasJapanese
-    ? ""
-    : "No Japanese voice is available on this device. You can continue without audio.";
 }
 
-function speakJapanese(text, statusId = "audio-status") {
+async function importProgress(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const status = byId("settings-status");
+  status.classList.remove("status-error");
+  try {
+    const imported = normalizeProgress(JSON.parse(await file.text()));
+    const unknownItems = Object.keys(imported.items).filter((id) => !dataById.has(id));
+    if (unknownItems.length) throw new Error(`Unknown kana item: ${unknownItems[0]}`);
+    for (const entry of Object.values(imported.items)) {
+      if (!["learning", "known"].includes(entry?.state)) throw new Error("An item has an invalid learning state.");
+    }
+    if (imported.lessonSession?.type === "lesson" && !lessonById.has(imported.lessonSession.lessonId)) {
+      throw new Error("The backup refers to a lesson that is not in this course.");
+    }
+    if (imported.lessonSession?.type === "test-out" && imported.lessonSession.unitId !== unit.id) {
+      throw new Error("The backup refers to a unit that is not in this course.");
+    }
+    if (imported.lessonSession && !["lesson", "test-out"].includes(imported.lessonSession.type)) {
+      throw new Error("The backup has an invalid active session.");
+    }
+    progress = imported;
+    if (!saveProgress()) throw new Error("The browser could not save the imported progress.");
+    applyCalmMode();
+    renderPath();
+    renderSettings();
+    status.textContent = "Progress imported and saved in this browser.";
+  } catch (error) {
+    status.textContent = `Progress could not be imported: ${error.message}`;
+    status.classList.add("status-error");
+  } finally {
+    event.target.value = "";
+  }
+}
+
+function resetProgress() {
+  if (!window.confirm("Reset all KanaBridge course progress and preferences saved in this browser?")) return;
+  progress = createProgress();
+  lastResult = null;
+  reviewSession = null;
+  if (!saveProgress()) {
+    byId("settings-status").textContent = "Progress was reset for this page, but the browser could not save it.";
+    byId("settings-status").classList.add("status-error");
+    return;
+  }
+  applyCalmMode();
+  renderPath();
+  renderSettings();
+  updateBackgroundScene();
+  byId("settings-status").classList.remove("status-error");
+  byId("settings-status").textContent = "Progress and preferences have been reset.";
+}
+
+function updateAudioAvailability() {
+  const status = byId("audio-availability-note");
+  if (!status) return;
+  const voices = "speechSynthesis" in window ? window.speechSynthesis.getVoices() : [];
+  const hasJapanese = voices.some((voice) => voice.lang?.toLowerCase().startsWith("ja"));
+  status.textContent = "No Japanese voice is available on this device. Audio playback needs a Japanese system voice.";
+  status.classList.toggle("hidden", hasJapanese);
+}
+
+function speakJapanese(text) {
   if (!("speechSynthesis" in window)) {
-    updateAudioAvailability(statusId);
+    updateAudioAvailability();
     return;
   }
   const voices = window.speechSynthesis.getVoices();
   const voice = voices.find((candidate) => candidate.lang?.toLowerCase().startsWith("ja"));
   if (!voice) {
-    updateAudioAvailability(statusId);
+    updateAudioAvailability();
     return;
   }
   window.speechSynthesis.cancel();
@@ -1147,18 +1238,23 @@ function attachEvents() {
   byId("daily-limit").addEventListener("change", (event) => {
     progress.settings.dailyNewLimit = Number(event.target.value);
     saveProgress();
-    renderPath();
+    byId("settings-status").textContent = "Daily new-item limit saved.";
   });
   byId("practice-anyway-toggle").addEventListener("change", (event) => {
     progress.settings.practiceAnyway = event.target.checked;
     saveProgress();
-    renderPath();
+    byId("settings-status").textContent = "Practice anyway setting saved.";
   });
   byId("calm-mode-toggle").addEventListener("change", (event) => {
     progress.settings.calmMode = event.target.checked;
     saveProgress();
     applyCalmMode();
+    byId("settings-status").textContent = "Calm mode setting saved.";
   });
+  byId("progress-export").addEventListener("click", exportProgress);
+  byId("progress-import").addEventListener("click", () => byId("progress-import-file").click());
+  byId("progress-import-file").addEventListener("change", importProgress);
+  byId("progress-reset").addEventListener("click", resetProgress);
   byId("theme-toggle").addEventListener("click", () => {
     applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
     updateBackgroundScene();
@@ -1171,7 +1267,7 @@ function attachEvents() {
   });
   byId("test-listen").addEventListener("click", () => {
     const item = itemFor(currentPromptIds()[progress.lessonSession.testIndex]);
-    speakJapanese(item.character, "test-audio-status");
+    speakJapanese(item.character);
   });
   byId("stroke-replay").addEventListener("click", revealStrokeReplay);
   window.addEventListener("resize", () => {
@@ -1197,16 +1293,18 @@ function setFatalError(error) {
 
 async function init() {
   try {
-    [kanaData, lessonsData, meetWordsData, kanjiVGData, sourcesData] = await Promise.all([
+    [kanaData, lessonsData, meetWordsData, mnemonicsData, kanjiVGData, sourcesData] = await Promise.all([
       fetchJson("./data/kana.json"),
       fetchJson("./data/lessons.json"),
       fetchJson("./data/meet-words.json"),
+      fetchJson("./data/mnemonics.json"),
       fetchJson("./data/kanjivg.json"),
       fetchJson("./data/sources.json")
     ]);
     dataById = new Map(kanaData.items.map((item) => [item.id, item]));
     wordsById = new Map(meetWordsData.words.map((word) => [word.id, word]));
     meetExamplesByKana = new Map(meetWordsData.examples.map((example) => [example.kanaId, example]));
+    mnemonicsById = new Map(mnemonicsData.items.map((entry) => [entry.kanaId, entry.tip]));
     unit = lessonsData.units.find((candidate) => candidate.id === "unit:hiragana");
     if (!unit) throw new Error("Hiragana unit is missing from lessons.json.");
     lessonById = new Map(unit.lessons.map((lesson) => [lesson.id, lesson]));
@@ -1229,6 +1327,7 @@ async function init() {
       progress.lessonSession = null;
     }
     renderPath();
+    renderCredits();
     initBackground();
     setScreen("path");
     startServiceWorker();

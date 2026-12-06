@@ -67,8 +67,11 @@ await writeFile(
       "./data/kana.json",
       "./data/lessons.json",
       "./data/meet-words.json",
+      "./data/MEET-WORDS-REVIEW.md",
+      "./data/mnemonics.json",
       "./data/sources.json",
       "./data/kanjivg.json",
+      "./data/manifest.json",
       "./data/NOTICE.md",
       ...assets
     ]

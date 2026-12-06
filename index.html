@@ -25,18 +25,17 @@
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#path" aria-label="KanaBridge Path">
-        <span class="brand-mark" aria-hidden="true">K</span>
+        <span class="brand-mark" aria-hidden="true">橋</span>
         <span class="brand-text">
           <span class="brand-title">KanaBridge</span>
-          <span class="subtitle">A Japanese course</span>
         </span>
       </a>
 
       <nav class="nav-tabs" aria-label="Course sections">
-        <button class="nav-tab active" type="button" data-screen-target="path" aria-current="page"><span class="tab-en">Path</span></button>
-        <button class="nav-tab" type="button" data-screen-target="review"><span class="tab-en">Review</span></button>
-        <button class="nav-tab" type="button" data-screen-target="progress"><span class="tab-en">Progress</span></button>
-        <button class="nav-tab" type="button" data-screen-target="credits"><span class="tab-en">Credits</span></button>
+        <button class="nav-tab active" type="button" data-screen-target="path" aria-current="page"><span class="tab-jp" lang="ja">道</span><span class="tab-en">Path</span></button>
+        <button class="nav-tab" type="button" data-screen-target="review"><span class="tab-jp" lang="ja">復習</span><span class="tab-en">Review</span></button>
+        <button class="nav-tab" type="button" data-screen-target="progress"><span class="tab-jp" lang="ja">進捗</span><span class="tab-en">Progress</span></button>
+        <button class="nav-tab" type="button" data-screen-target="settings"><span class="tab-jp" lang="ja">設定</span><span class="tab-en">Settings</span></button>
       </nav>
 
       <div class="topbar-actions">
@@ -46,6 +45,8 @@
         </button>
       </div>
     </header>
+
+    <p id="audio-availability-note" class="muted small audio-availability-note hidden" role="status" aria-live="polite"></p>
 
     <main class="main-content" id="main-content">
       <section id="screen-path" class="tab-panel active" aria-labelledby="path-title">
@@ -77,35 +78,6 @@
             </div>
           </div>
         </div>
-
-        <section class="path-settings card" aria-labelledby="settings-title">
-          <div>
-            <p class="eyebrow">DAILY PRACTICE</p>
-            <h2 id="settings-title">Set a kind pace</h2>
-          </div>
-          <label class="inline-field daily-limit-field" for="daily-limit">
-            <span>New items per day</span>
-            <select id="daily-limit" class="select-input">
-              <option value="5">5 items</option>
-              <option value="10">10 items</option>
-              <option value="20">20 items</option>
-            </select>
-          </label>
-          <label class="toggle-row compact-toggle" for="practice-anyway-toggle">
-            <span>
-              <span class="field-label">Practice anyway</span>
-              <span class="muted small">Allow new Meets beyond today's limit</span>
-            </span>
-            <input id="practice-anyway-toggle" type="checkbox" role="switch" />
-          </label>
-          <label class="toggle-row compact-toggle" for="calm-mode-toggle">
-            <span>
-              <span class="field-label">Calm mode</span>
-              <span class="muted small">Pause the moving background</span>
-            </span>
-            <input id="calm-mode-toggle" type="checkbox" role="switch" />
-          </label>
-        </section>
 
         <section class="unit-map card" aria-labelledby="unit-map-title">
           <div class="section-heading">
@@ -143,40 +115,41 @@
         <article class="lesson-card card" id="lesson-card">
           <div id="meet-step" class="phase-panel">
             <div id="meet-learning-content">
-            <div class="meet-layout">
-              <div class="meet-character">
+              <div class="meet-layout">
                 <p class="eyebrow">MEET THE KANA</p>
-                <div id="meet-kana" class="lesson-kana jp-text" lang="ja"></div>
-                <p id="meet-romaji" class="lesson-romaji"></p>
-                <p id="meet-small-use" class="muted hidden"></p>
-                <button id="meet-listen" class="audio-btn" type="button" aria-label="Listen to Japanese pronunciation">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-                </button>
-                <p id="audio-status" class="audio-status muted small" role="status" aria-live="polite"></p>
-                <div id="meet-word" class="meet-word hidden">
-                  <span class="field-label">A real word</span>
-                  <strong id="meet-word-reading" class="jp-text" lang="ja"></strong>
-                  <span id="meet-word-gloss" class="muted"></span>
-                  <span class="source-credit"><a href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noreferrer">JMdict / EDRDG</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></span>
-                </div>
-                <div id="pattern-card" class="pattern-card hidden">
-                  <p class="field-label">A small-kana pattern</p>
-                  <p id="pattern-instruction"></p>
-                  <div id="pattern-examples" class="pattern-examples" lang="ja"></div>
-                </div>
-              </div>
-              <div class="stroke-card">
-                <div class="stroke-heading">
-                  <div>
-                    <p class="eyebrow">STROKE ORDER</p>
-                    <p class="muted small">KanjiVG animation</p>
+                <div class="meet-glyph-row">
+                  <div id="meet-glyph-stage" class="meet-glyph-stage">
+                    <span id="meet-kana" class="lesson-kana jp-text" lang="ja"></span>
+                    <div id="stroke-inline" class="stroke-inline" role="img" aria-label="Animated kana stroke order"></div>
                   </div>
-                  <button id="stroke-replay" class="secondary-btn" type="button">Replay</button>
-                </div>
-                <object id="stroke-object" class="stroke-object" type="image/svg+xml" aria-label="Animated kana stroke order"></object>
-                <p class="stroke-credit muted small">Artwork: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noreferrer">KanjiVG</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a></p>
-                <p id="stroke-status" class="status-message" role="status" aria-live="polite"></p>
+                  <button id="meet-listen" class="audio-btn" type="button" aria-label="Listen to Japanese pronunciation">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+                  </button>
               </div>
+                <p id="meet-romaji" class="lesson-romaji"></p>
+                <p id="stroke-status" class="stroke-status muted small" role="status" aria-live="polite"></p>
+                <div class="meet-supporting-content">
+                  <div id="meet-word" class="meet-word hidden">
+                    <span class="field-label">A real word</span>
+                    <strong id="meet-word-reading" class="jp-text" lang="ja"></strong>
+                    <span id="meet-word-gloss" class="muted"></span>
+                    <span class="source-credit"><a href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noreferrer">JMdict / EDRDG</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></span>
+                  </div>
+                  <div id="meet-mnemonic-card" class="mnemonic-card">
+                    <span class="field-label">Memory tip</span>
+                    <p id="meet-mnemonic"></p>
+                  </div>
+                  <p id="meet-small-use" class="muted hidden"></p>
+                  <div id="pattern-card" class="pattern-card hidden">
+                    <p class="field-label">A small-kana pattern</p>
+                    <p id="pattern-instruction"></p>
+                    <div id="pattern-examples" class="pattern-examples" lang="ja"></div>
+                  </div>
+                  <div class="meet-attribution muted small">
+                    Artwork: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noreferrer">KanjiVG</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a>
+                    <button id="stroke-replay" class="text-btn" type="button">Replay strokes</button>
+                  </div>
+                </div>
             </div>
             </div>
             <div class="phase-actions">
@@ -210,7 +183,7 @@
 
           <div id="test-step" class="phase-panel hidden">
             <p class="eyebrow" id="test-eyebrow">SCORED TEST</p>
-            <h2 id="test-instruction">Choose the Hepburn reading</h2>
+            <h2 id="test-instruction">Which sound is this?</h2>
             <div class="test-prompt">
               <div id="test-kana" class="test-kana jp-text" lang="ja"></div>
               <button id="test-listen" class="audio-btn" type="button" aria-label="Listen to prompt">
@@ -218,7 +191,6 @@
               </button>
             </div>
             <div id="test-options" class="test-options" role="group" aria-label="Answer choices"></div>
-            <p id="test-audio-status" class="audio-status muted small" role="status" aria-live="polite"></p>
             <p id="test-feedback" class="test-feedback" aria-live="polite"></p>
             <div class="phase-actions">
               <button id="test-next" class="primary-btn hidden" type="button">Next</button>
@@ -326,20 +298,64 @@
         </section>
       </section>
 
-      <section id="screen-credits" class="tab-panel" aria-labelledby="credits-title">
+      <section id="screen-settings" class="tab-panel" aria-labelledby="settings-title">
         <div class="page-heading">
-          <p class="eyebrow">SOURCES &amp; LICENSES</p>
-          <h1 id="credits-title">Credits</h1>
-          <p class="muted">Course text and stroke artwork retain their source attribution and license.</p>
+          <p class="eyebrow">YOUR PREFERENCES</p>
+          <h1 id="settings-title">Settings</h1>
+          <p class="muted">Choose a daily pace and manage your saved course progress.</p>
         </div>
-        <div id="credits-source-list" class="credits-list"></div>
-        <a class="notice-link" href="./data/NOTICE.md" target="_blank" rel="noreferrer">Open the complete data license notice</a>
+        <section class="settings-card card" aria-labelledby="daily-practice-title">
+          <p class="eyebrow">DAILY PRACTICE</p>
+          <h2 id="daily-practice-title">Set a kind pace</h2>
+          <label class="inline-field daily-limit-field" for="daily-limit">
+            <span>New items per day</span>
+            <select id="daily-limit" class="select-input">
+              <option value="5">5 items</option>
+              <option value="10">10 items</option>
+              <option value="20">20 items</option>
+            </select>
+          </label>
+          <label class="toggle-row compact-toggle" for="practice-anyway-toggle">
+            <span>
+              <span class="field-label">Practice anyway</span>
+              <span class="muted small">Allow new Meets beyond today's limit</span>
+            </span>
+            <input id="practice-anyway-toggle" type="checkbox" role="switch" />
+          </label>
+          <label class="toggle-row compact-toggle" for="calm-mode-toggle">
+            <span>
+              <span class="field-label">Calm mode</span>
+              <span class="muted small">Pause the moving background</span>
+            </span>
+            <input id="calm-mode-toggle" type="checkbox" role="switch" />
+          </label>
+          <div class="settings-actions">
+            <button id="progress-export" class="secondary-btn" type="button">Export progress</button>
+            <button id="progress-import" class="secondary-btn" type="button">Import progress</button>
+            <input id="progress-import-file" class="visually-hidden" type="file" accept="application/json,.json" />
+          </div>
+          <p id="settings-status" class="status-message" role="status" aria-live="polite"></p>
+          <div class="danger-zone">
+            <div>
+              <p class="eyebrow">LOCAL DATA</p>
+              <h2>Danger zone</h2>
+              <p class="muted">Reset all lessons, reviews, and preferences saved in this browser.</p>
+            </div>
+            <button id="progress-reset" class="secondary-btn danger-text" type="button">Reset progress</button>
+          </div>
+        </section>
       </section>
     </main>
 
     <footer class="app-footer">
-      <p class="muted small">KanaBridge · Phase 1: Hiragana · <a href="./data/NOTICE.md">Content notices</a></p>
       <p id="app-status" class="muted small" role="status" aria-live="polite"></p>
+      <details class="footer-credits">
+        <summary>Credits &amp; licenses</summary>
+        <p class="muted small">Course text and stroke artwork retain their source attribution and license.</p>
+        <div id="credits-source-list" class="credits-list"></div>
+        <a class="notice-link" href="./data/NOTICE.md" target="_blank" rel="noreferrer">Open the complete data license notice</a>
+      </details>
+      <p class="muted small">KanaBridge · <a href="./data/NOTICE.md">Content notices</a></p>
     </footer>
   </div>
 

@@ -9,6 +9,7 @@ const readJson = async (name) =>
 const kana = await readJson("kana.json");
 const lessonsData = await readJson("lessons.json");
 const meetData = await readJson("meet-words.json");
+const mnemonicsData = await readJson("mnemonics.json");
 const kanjivg = await readJson("kanjivg.json");
 const sources = await readJson("sources.json");
 const manifest = await readJson("manifest.json");
@@ -97,6 +98,18 @@ for (const word of meetData.words) {
   check(Boolean(word.attribution), `Missing JMdict attribution: ${word.id}`);
 }
 
+const mnemonicById = new Map();
+for (const entry of mnemonicsData.items) {
+  check(!mnemonicById.has(entry.kanaId), `Duplicate mnemonic: ${entry.kanaId}`);
+  mnemonicById.set(entry.kanaId, entry);
+  check(items.has(entry.kanaId), `Mnemonic references unknown kana: ${entry.kanaId}`);
+  check(typeof entry.tip === "string" && entry.tip.trim().length > 0, `Empty mnemonic: ${entry.kanaId}`);
+}
+check(mnemonicById.size === kana.items.length, "Every kana must have exactly one mnemonic");
+for (const item of kana.items) {
+  check(mnemonicById.has(item.id), `Missing mnemonic: ${item.id}`);
+}
+
 const hiraUnit = lessonsData.units.find((unit) => unit.id === "unit:hiragana");
 const introducedByLesson = new Map();
 const visibleKana = new Set();
@@ -117,12 +130,28 @@ for (const example of meetData.examples) {
 }
 check(meetData.source.sha256 === sources.sources.find((source) => source.id === "jmdict-e")?.sha256, "JMdict checksum mismatch");
 check(meetData.examples.length <= items.size, "Too many Meet examples");
+const kuExample = meetData.examples.find((example) => example.kanaId === "kana:hiragana:304f");
+const kuWord = words.get(kuExample?.wordId);
+check(kuExample?.reading === "いく" && kuWord?.gloss === "to go", "く should use the curated JMdict example いく (to go)");
+
+const meetReview = await readFile(`${root}/data/MEET-WORDS-REVIEW.md`, "utf8");
+const reviewRows = meetReview.match(/^\| [^|]+ \| [^|]+ \| [^|]+ \| \d+ \|$/gm) ?? [];
+check(reviewRows.length === meetData.examples.length, "Meet word review list does not contain every example");
+for (const example of meetData.examples) {
+  const item = items.get(example.kanaId);
+  const word = words.get(example.wordId);
+  if (!item || !word) continue;
+  const row = `| ${item.character} | ${example.reading} | ${word.gloss.replace(/\|/g, "\\|")} | ${word.sourceId} |`;
+  check(meetReview.includes(row), `Meet word review list is missing ${example.reading}: ${word.sourceId}`);
+}
 
 const manifestAssets = new Set(manifest.assets);
 for (const required of [
   "./data/kana.json",
   "./data/lessons.json",
   "./data/meet-words.json",
+  "./data/mnemonics.json",
+  "./data/MEET-WORDS-REVIEW.md",
   "./data/sources.json",
   "./data/kanjivg.json",
   "./data/manifest.json",
@@ -146,6 +175,7 @@ for (const [itemId, relativePath] of Object.entries(kanjivg.strokes)) {
 
 const notice = await readFile(`${root}/data/NOTICE.md`, "utf8");
 check(notice.includes("CC BY-SA 4.0") && notice.includes("CC BY-SA 3.0"), "License notice is missing required attributions");
+check(notice.includes("original text for learner review"), "License notice is missing mnemonic authorship details");
 check(kanjivg.revision === sources.sources.find((source) => source.id === "kanjivg")?.revision, "KanjiVG revision mismatch");
 check(allUnitItems.size === kana.items.length, "Some kana are not assigned to a lesson");
 
