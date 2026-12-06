@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "units": [
+    {
+      "id": "unit:hiragana",
+      "title": "Hiragana",
+      "testOut": {
+        "itemSet": "all-new-items",
+        "passPercent": 80
+      },
+      "lessons": [
+        {"id":"lesson:hiragana:001","title":"Vowels","newItems":["kana:hiragana:3042","kana:hiragana:3044","kana:hiragana:3046","kana:hiragana:3048","kana:hiragana:304a"],"testPrompts":["kana:hiragana:3042","kana:hiragana:3044","kana:hiragana:3046","kana:hiragana:3048","kana:hiragana:304a"]},
+        {"id":"lesson:hiragana:002","title":"K row","newItems":["kana:hiragana:304b","kana:hiragana:304d","kana:hiragana:304f","kana:hiragana:3051","kana:hiragana:3053"],"testPrompts":["kana:hiragana:304b","kana:hiragana:304d","kana:hiragana:304f","kana:hiragana:3051","kana:hiragana:3053"]},
+        {"id":"lesson:hiragana:003","title":"S row","newItems":["kana:hiragana:3055","kana:hiragana:3057","kana:hiragana:3059","kana:hiragana:305b","kana:hiragana:305d"],"testPrompts":["kana:hiragana:3055","kana:hiragana:3057","kana:hiragana:3059","kana:hiragana:305b","kana:hiragana:305d"]},
+        {"id":"lesson:hiragana:004","title":"T row","newItems":["kana:hiragana:305f","kana:hiragana:3061","kana:hiragana:3064","kana:hiragana:3066","kana:hiragana:3068"],"testPrompts":["kana:hiragana:305f","kana:hiragana:3061","kana:hiragana:3064","kana:hiragana:3066","kana:hiragana:3068"]},
+        {"id":"lesson:hiragana:005","title":"N row","newItems":["kana:hiragana:306a","kana:hiragana:306b","kana:hiragana:306c","kana:hiragana:306d","kana:hiragana:306e"],"testPrompts":["kana:hiragana:306a","kana:hiragana:306b","kana:hiragana:306c","kana:hiragana:306d","kana:hiragana:306e"]},
+        {"id":"lesson:hiragana:006","title":"H row","newItems":["kana:hiragana:306f","kana:hiragana:3072","kana:hiragana:3075","kana:hiragana:3078","kana:hiragana:307b"],"testPrompts":["kana:hiragana:306f","kana:hiragana:3072","kana:hiragana:3075","kana:hiragana:3078","kana:hiragana:307b"]},
+        {"id":"lesson:hiragana:007","title":"M row","newItems":["kana:hiragana:307e","kana:hiragana:307f","kana:hiragana:3080","kana:hiragana:3081","kana:hiragana:3082"],"testPrompts":["kana:hiragana:307e","kana:hiragana:307f","kana:hiragana:3080","kana:hiragana:3081","kana:hiragana:3082"]},
+        {"id":"lesson:hiragana:008","title":"Y row","newItems":["kana:hiragana:3084","kana:hiragana:3086","kana:hiragana:3088"],"testPrompts":["kana:hiragana:3084","kana:hiragana:3086","kana:hiragana:3088","kana:hiragana:307f","kana:hiragana:3081"]},
+        {"id":"lesson:hiragana:009","title":"R row","newItems":["kana:hiragana:3089","kana:hiragana:308a","kana:hiragana:308b","kana:hiragana:308c","kana:hiragana:308d"],"testPrompts":["kana:hiragana:3089","kana:hiragana:308a","kana:hiragana:308b","kana:hiragana:308c","kana:hiragana:308d"]},
+        {"id":"lesson:hiragana:010","title":"W row and N","newItems":["kana:hiragana:308f","kana:hiragana:3092","kana:hiragana:3093"],"testPrompts":["kana:hiragana:308f","kana:hiragana:3092","kana:hiragana:3093","kana:hiragana:3084","kana:hiragana:308a"]},
+        {"id":"lesson:hiragana:011","title":"G row","newItems":["kana:hiragana:304c","kana:hiragana:304e","kana:hiragana:3050","kana:hiragana:3052","kana:hiragana:3054"],"testPrompts":["kana:hiragana:304c","kana:hiragana:304e","kana:hiragana:3050","kana:hiragana:3052","kana:hiragana:3054"]},
+        {"id":"lesson:hiragana:012","title":"Z row","newItems":["kana:hiragana:3056","kana:hiragana:3058","kana:hiragana:305a","kana:hiragana:305c","kana:hiragana:305e"],"testPrompts":["kana:hiragana:3056","kana:hiragana:3058","kana:hiragana:305a","kana:hiragana:305c","kana:hiragana:305e"]},
+        {"id":"lesson:hiragana:013","title":"D row","newItems":["kana:hiragana:3060","kana:hiragana:3062","kana:hiragana:3065","kana:hiragana:3067","kana:hiragana:3069"],"testPrompts":["kana:hiragana:3060","kana:hiragana:3062","kana:hiragana:3065","kana:hiragana:3067","kana:hiragana:3069"]},
+        {"id":"lesson:hiragana:014","title":"B row","newItems":["kana:hiragana:3070","kana:hiragana:3073","kana:hiragana:3076","kana:hiragana:3079","kana:hiragana:307c"],"testPrompts":["kana:hiragana:3070","kana:hiragana:3073","kana:hiragana:3076","kana:hiragana:3079","kana:hiragana:307c"]},
+        {"id":"lesson:hiragana:015","title":"P row","newItems":["kana:hiragana:3071","kana:hiragana:3074","kana:hiragana:3077","kana:hiragana:307a","kana:hiragana:307d"],"testPrompts":["kana:hiragana:3071","kana:hiragana:3074","kana:hiragana:3077","kana:hiragana:307a","kana:hiragana:307d"]},
+        {
+          "id": "lesson:hiragana:016",
+          "title": "Small kana and combo pattern",
+          "newItems": ["kana:hiragana:3063","kana:hiragana:3083","kana:hiragana:3085","kana:hiragana:3087"],
+          "testPrompts": ["kana:hiragana:3063","kana:hiragana:3083","kana:hiragana:3085","kana:hiragana:3087","kana:hiragana:3042"],
+          "patterns": [
+            {
+              "id": "pattern:hiragana:yoon",
+              "instruction": "A small ya, yu, or yo after an i-row kana forms one combined sound.",
+              "examples": ["きゃ","きゅ","きょ"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

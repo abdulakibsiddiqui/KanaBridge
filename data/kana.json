@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "script": "hiragana",
+  "source": {
+    "characters": "Unicode code points",
+    "romanization": "Standard Hepburn"
+  },
+  "items": [
+    {"id":"kana:hiragana:3042","codepoint":"U+3042","character":"あ","hepburn":"a","kind":"basic","row":"vowels","lessonId":"lesson:hiragana:001"},
+    {"id":"kana:hiragana:3044","codepoint":"U+3044","character":"い","hepburn":"i","kind":"basic","row":"vowels","lessonId":"lesson:hiragana:001"},
+    {"id":"kana:hiragana:3046","codepoint":"U+3046","character":"う","hepburn":"u","kind":"basic","row":"vowels","lessonId":"lesson:hiragana:001"},
+    {"id":"kana:hiragana:3048","codepoint":"U+3048","character":"え","hepburn":"e","kind":"basic","row":"vowels","lessonId":"lesson:hiragana:001"},
+    {"id":"kana:hiragana:304a","codepoint":"U+304a","character":"お","hepburn":"o","kind":"basic","row":"vowels","lessonId":"lesson:hiragana:001"},
+
+    {"id":"kana:hiragana:304b","codepoint":"U+304b","character":"か","hepburn":"ka","kind":"basic","row":"k","lessonId":"lesson:hiragana:002"},
+    {"id":"kana:hiragana:304d","codepoint":"U+304d","character":"き","hepburn":"ki","kind":"basic","row":"k","lessonId":"lesson:hiragana:002"},
+    {"id":"kana:hiragana:304f","codepoint":"U+304f","character":"く","hepburn":"ku","kind":"basic","row":"k","lessonId":"lesson:hiragana:002"},
+    {"id":"kana:hiragana:3051","codepoint":"U+3051","character":"け","hepburn":"ke","kind":"basic","row":"k","lessonId":"lesson:hiragana:002"},
+    {"id":"kana:hiragana:3053","codepoint":"U+3053","character":"こ","hepburn":"ko","kind":"basic","row":"k","lessonId":"lesson:hiragana:002"},
+
+    {"id":"kana:hiragana:3055","codepoint":"U+3055","character":"さ","hepburn":"sa","kind":"basic","row":"s","lessonId":"lesson:hiragana:003"},
+    {"id":"kana:hiragana:3057","codepoint":"U+3057","character":"し","hepburn":"shi","kind":"basic","row":"s","lessonId":"lesson:hiragana:003"},
+    {"id":"kana:hiragana:3059","codepoint":"U+3059","character":"す","hepburn":"su","kind":"basic","row":"s","lessonId":"lesson:hiragana:003"},
+    {"id":"kana:hiragana:305b","codepoint":"U+305b","character":"せ","hepburn":"se","kind":"basic","row":"s","lessonId":"lesson:hiragana:003"},
+    {"id":"kana:hiragana:305d","codepoint":"U+305d","character":"そ","hepburn":"so","kind":"basic","row":"s","lessonId":"lesson:hiragana:003"},
+
+    {"id":"kana:hiragana:305f","codepoint":"U+305f","character":"た","hepburn":"ta","kind":"basic","row":"t","lessonId":"lesson:hiragana:004"},
+    {"id":"kana:hiragana:3061","codepoint":"U+3061","character":"ち","hepburn":"chi","kind":"basic","row":"t","lessonId":"lesson:hiragana:004"},
+    {"id":"kana:hiragana:3064","codepoint":"U+3064","character":"つ","hepburn":"tsu","kind":"basic","row":"t","lessonId":"lesson:hiragana:004"},
+    {"id":"kana:hiragana:3066","codepoint":"U+3066","character":"て","hepburn":"te","kind":"basic","row":"t","lessonId":"lesson:hiragana:004"},
+    {"id":"kana:hiragana:3068","codepoint":"U+3068","character":"と","hepburn":"to","kind":"basic","row":"t","lessonId":"lesson:hiragana:004"},
+
+    {"id":"kana:hiragana:306a","codepoint":"U+306a","character":"な","hepburn":"na","kind":"basic","row":"n","lessonId":"lesson:hiragana:005"},
+    {"id":"kana:hiragana:306b","codepoint":"U+306b","character":"に","hepburn":"ni","kind":"basic","row":"n","lessonId":"lesson:hiragana:005"},
+    {"id":"kana:hiragana:306c","codepoint":"U+306c","character":"ぬ","hepburn":"nu","kind":"basic","row":"n","lessonId":"lesson:hiragana:005"},
+    {"id":"kana:hiragana:306d","codepoint":"U+306d","character":"ね","hepburn":"ne","kind":"basic","row":"n","lessonId":"lesson:hiragana:005"},
+    {"id":"kana:hiragana:306e","codepoint":"U+306e","character":"の","hepburn":"no","kind":"basic","row":"n","lessonId":"lesson:hiragana:005"},
+
+    {"id":"kana:hiragana:306f","codepoint":"U+306f","character":"は","hepburn":"ha","kind":"basic","row":"h","lessonId":"lesson:hiragana:006"},
+    {"id":"kana:hiragana:3072","codepoint":"U+3072","character":"ひ","hepburn":"hi","kind":"basic","row":"h","lessonId":"lesson:hiragana:006"},
+    {"id":"kana:hiragana:3075","codepoint":"U+3075","character":"ふ","hepburn":"fu","kind":"basic","row":"h","lessonId":"lesson:hiragana:006"},
+    {"id":"kana:hiragana:3078","codepoint":"U+3078","character":"へ","hepburn":"he","kind":"basic","row":"h","lessonId":"lesson:hiragana:006"},
+    {"id":"kana:hiragana:307b","codepoint":"U+307b","character":"ほ","hepburn":"ho","kind":"basic","row":"h","lessonId":"lesson:hiragana:006"},
+
+    {"id":"kana:hiragana:307e","codepoint":"U+307e","character":"ま","hepburn":"ma","kind":"basic","row":"m","lessonId":"lesson:hiragana:007"},
+    {"id":"kana:hiragana:307f","codepoint":"U+307f","character":"み","hepburn":"mi","kind":"basic","row":"m","lessonId":"lesson:hiragana:007"},
+    {"id":"kana:hiragana:3080","codepoint":"U+3080","character":"む","hepburn":"mu","kind":"basic","row":"m","lessonId":"lesson:hiragana:007"},
+    {"id":"kana:hiragana:3081","codepoint":"U+3081","character":"め","hepburn":"me","kind":"basic","row":"m","lessonId":"lesson:hiragana:007"},
+    {"id":"kana:hiragana:3082","codepoint":"U+3082","character":"も","hepburn":"mo","kind":"basic","row":"m","lessonId":"lesson:hiragana:007"},
+
+    {"id":"kana:hiragana:3084","codepoint":"U+3084","character":"や","hepburn":"ya","kind":"basic","row":"y","lessonId":"lesson:hiragana:008"},
+    {"id":"kana:hiragana:3086","codepoint":"U+3086","character":"ゆ","hepburn":"yu","kind":"basic","row":"y","lessonId":"lesson:hiragana:008"},
+    {"id":"kana:hiragana:3088","codepoint":"U+3088","character":"よ","hepburn":"yo","kind":"basic","row":"y","lessonId":"lesson:hiragana:008"},
+
+    {"id":"kana:hiragana:3089","codepoint":"U+3089","character":"ら","hepburn":"ra","kind":"basic","row":"r","lessonId":"lesson:hiragana:009"},
+    {"id":"kana:hiragana:308a","codepoint":"U+308a","character":"り","hepburn":"ri","kind":"basic","row":"r","lessonId":"lesson:hiragana:009"},
+    {"id":"kana:hiragana:308b","codepoint":"U+308b","character":"る","hepburn":"ru","kind":"basic","row":"r","lessonId":"lesson:hiragana:009"},
+    {"id":"kana:hiragana:308c","codepoint":"U+308c","character":"れ","hepburn":"re","kind":"basic","row":"r","lessonId":"lesson:hiragana:009"},
+    {"id":"kana:hiragana:308d","codepoint":"U+308d","character":"ろ","hepburn":"ro","kind":"basic","row":"r","lessonId":"lesson:hiragana:009"},
+
+    {"id":"kana:hiragana:308f","codepoint":"U+308f","character":"わ","hepburn":"wa","kind":"basic","row":"w-n","lessonId":"lesson:hiragana:010"},
+    {"id":"kana:hiragana:3092","codepoint":"U+3092","character":"を","hepburn":"o","kind":"basic","row":"w-n","lessonId":"lesson:hiragana:010"},
+    {"id":"kana:hiragana:3093","codepoint":"U+3093","character":"ん","hepburn":"n","kind":"basic","row":"w-n","lessonId":"lesson:hiragana:010"},
+
+    {"id":"kana:hiragana:304c","codepoint":"U+304c","character":"が","hepburn":"ga","kind":"dakuten","row":"g","lessonId":"lesson:hiragana:011"},
+    {"id":"kana:hiragana:304e","codepoint":"U+304e","character":"ぎ","hepburn":"gi","kind":"dakuten","row":"g","lessonId":"lesson:hiragana:011"},
+    {"id":"kana:hiragana:3050","codepoint":"U+3050","character":"ぐ","hepburn":"gu","kind":"dakuten","row":"g","lessonId":"lesson:hiragana:011"},
+    {"id":"kana:hiragana:3052","codepoint":"U+3052","character":"げ","hepburn":"ge","kind":"dakuten","row":"g","lessonId":"lesson:hiragana:011"},
+    {"id":"kana:hiragana:3054","codepoint":"U+3054","character":"ご","hepburn":"go","kind":"dakuten","row":"g","lessonId":"lesson:hiragana:011"},
+
+    {"id":"kana:hiragana:3056","codepoint":"U+3056","character":"ざ","hepburn":"za","kind":"dakuten","row":"z","lessonId":"lesson:hiragana:012"},
+    {"id":"kana:hiragana:3058","codepoint":"U+3058","character":"じ","hepburn":"ji","kind":"dakuten","row":"z","lessonId":"lesson:hiragana:012"},
+    {"id":"kana:hiragana:305a","codepoint":"U+305a","character":"ず","hepburn":"zu","kind":"dakuten","row":"z","lessonId":"lesson:hiragana:012"},
+    {"id":"kana:hiragana:305c","codepoint":"U+305c","character":"ぜ","hepburn":"ze","kind":"dakuten","row":"z","lessonId":"lesson:hiragana:012"},
+    {"id":"kana:hiragana:305e","codepoint":"U+305e","character":"ぞ","hepburn":"zo","kind":"dakuten","row":"z","lessonId":"lesson:hiragana:012"},
+
+    {"id":"kana:hiragana:3060","codepoint":"U+3060","character":"だ","hepburn":"da","kind":"dakuten","row":"d","lessonId":"lesson:hiragana:013"},
+    {"id":"kana:hiragana:3062","codepoint":"U+3062","character":"ぢ","hepburn":"ji","kind":"dakuten","row":"d","lessonId":"lesson:hiragana:013"},
+    {"id":"kana:hiragana:3065","codepoint":"U+3065","character":"づ","hepburn":"zu","kind":"dakuten","row":"d","lessonId":"lesson:hiragana:013"},
+    {"id":"kana:hiragana:3067","codepoint":"U+3067","character":"で","hepburn":"de","kind":"dakuten","row":"d","lessonId":"lesson:hiragana:013"},
+    {"id":"kana:hiragana:3069","codepoint":"U+3069","character":"ど","hepburn":"do","kind":"dakuten","row":"d","lessonId":"lesson:hiragana:013"},
+
+    {"id":"kana:hiragana:3070","codepoint":"U+3070","character":"ば","hepburn":"ba","kind":"dakuten","row":"b","lessonId":"lesson:hiragana:014"},
+    {"id":"kana:hiragana:3073","codepoint":"U+3073","character":"び","hepburn":"bi","kind":"dakuten","row":"b","lessonId":"lesson:hiragana:014"},
+    {"id":"kana:hiragana:3076","codepoint":"U+3076","character":"ぶ","hepburn":"bu","kind":"dakuten","row":"b","lessonId":"lesson:hiragana:014"},
+    {"id":"kana:hiragana:3079","codepoint":"U+3079","character":"べ","hepburn":"be","kind":"dakuten","row":"b","lessonId":"lesson:hiragana:014"},
+    {"id":"kana:hiragana:307c","codepoint":"U+307c","character":"ぼ","hepburn":"bo","kind":"dakuten","row":"b","lessonId":"lesson:hiragana:014"},
+
+    {"id":"kana:hiragana:3071","codepoint":"U+3071","character":"ぱ","hepburn":"pa","kind":"handakuten","row":"p","lessonId":"lesson:hiragana:015"},
+    {"id":"kana:hiragana:3074","codepoint":"U+3074","character":"ぴ","hepburn":"pi","kind":"handakuten","row":"p","lessonId":"lesson:hiragana:015"},
+    {"id":"kana:hiragana:3077","codepoint":"U+3077","character":"ぷ","hepburn":"pu","kind":"handakuten","row":"p","lessonId":"lesson:hiragana:015"},
+    {"id":"kana:hiragana:307a","codepoint":"U+307a","character":"ぺ","hepburn":"pe","kind":"handakuten","row":"p","lessonId":"lesson:hiragana:015"},
+    {"id":"kana:hiragana:307d","codepoint":"U+307d","character":"ぽ","hepburn":"po","kind":"handakuten","row":"p","lessonId":"lesson:hiragana:015"},
+
+    {"id":"kana:hiragana:3063","codepoint":"U+3063","character":"っ","hepburn":null,"kind":"sokuon","row":"small","lessonId":"lesson:hiragana:016"},
+    {"id":"kana:hiragana:3083","codepoint":"U+3083","character":"ゃ","hepburn":"ya","kind":"small","row":"small","lessonId":"lesson:hiragana:016"},
+    {"id":"kana:hiragana:3085","codepoint":"U+3085","character":"ゅ","hepburn":"yu","kind":"small","row":"small","lessonId":"lesson:hiragana:016"},
+    {"id":"kana:hiragana:3087","codepoint":"U+3087","character":"ょ","hepburn":"yo","kind":"small","row":"small","lessonId":"lesson:hiragana:016"}
+  ]
+}

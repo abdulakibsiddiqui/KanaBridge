@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "unicode-kana",
+      "name": "Unicode Hiragana characters",
+      "url": "https://www.unicode.org/charts/PDF/U3040.pdf",
+      "use": "Hiragana characters and code points",
+      "license": "Unicode character assignments; no third-party content license required"
+    },
+    {
+      "id": "hepburn",
+      "name": "Standard Hepburn romanization",
+      "url": "https://www.loc.gov/catdir/cpso/romanization/japanese.pdf",
+      "use": "Romanization of Hiragana readings",
+      "license": "Romanization convention; no third-party content license required"
+    },
+    {
+      "id": "jmdict-e",
+      "name": "JMdict_e",
+      "url": "https://www.edrdg.org/jmdict/j_jmdict.html",
+      "sourceFile": "JMdict_e.gz",
+      "lastModified": "2026-12-06",
+      "sha256": "3D0ACF5F2954BBF368F32C5895B2E052D505FF4DC169130E924F869506849E18",
+      "use": "Hiragana Meet example words only",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "kanjivg",
+      "name": "KanjiVG",
+      "url": "https://github.com/KanjiVG/kanjivg",
+      "revision": "9b39713b8901dbd8ac7fc69d27935168e3e44553",
+      "use": "Hiragana stroke-order SVGs",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "attribution": "Ulrich Apel and KanjiVG"
+    }
+  ]
+}

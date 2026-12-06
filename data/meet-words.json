@@ -1,0 +1,1474 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "name": "JMdict_e",
+    "url": "https://www.edrdg.org/jmdict/j_jmdict.html",
+    "sha256": "3D0ACF5F2954BBF368F32C5895B2E052D505FF4DC169130E924F869506849E18",
+    "license": "CC BY-SA 4.0"
+  },
+  "words": [
+    {
+      "id": "word:jmdict:1000520",
+      "sourceId": "1000520",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "あら"
+      ],
+      "gloss": "oh!",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1000580",
+      "sourceId": "1000580",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "あれ"
+      ],
+      "gloss": "that",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1001140",
+      "sourceId": "1001140",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "ええ"
+      ],
+      "gloss": "yes",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1001560",
+      "sourceId": "1001560",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "おや"
+      ],
+      "gloss": "oh!",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1004500",
+      "sourceId": "1004500",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "こちら",
+        "こっち",
+        "こち"
+      ],
+      "gloss": "this way",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1005110",
+      "sourceId": "1005110",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "さあ",
+        "さぁ"
+      ],
+      "gloss": "come (on)",
+      "commonTags": [
+        "ichi1",
+        "spec1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1005340",
+      "sourceId": "1005340",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "さん"
+      ],
+      "gloss": "Mr",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1005900",
+      "sourceId": "1005900",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "じゃ",
+        "じゃあ"
+      ],
+      "gloss": "then",
+      "commonTags": [
+        "spec1",
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1006460",
+      "sourceId": "1006460",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "ずれる",
+        "づれる"
+      ],
+      "gloss": "to slide",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1006610",
+      "sourceId": "1006610",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "そう",
+        "そっ",
+        "そお",
+        "そおお",
+        "そぅ"
+      ],
+      "gloss": "appearing that",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1008030",
+      "sourceId": "1008030",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "つい"
+      ],
+      "gloss": "just (now)",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1008450",
+      "sourceId": "1008450",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "では"
+      ],
+      "gloss": "then",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1008910",
+      "sourceId": "1008910",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "どう"
+      ],
+      "gloss": "how",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1010590",
+      "sourceId": "1010590",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "ひび"
+      ],
+      "gloss": "crack",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1010900",
+      "sourceId": "1010900",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "ぴったり",
+        "ぴたり",
+        "ぴったし"
+      ],
+      "gloss": "tightly",
+      "commonTags": [
+        "ichi1",
+        "spec1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1011540",
+      "sourceId": "1011540",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "ぺこぺこ"
+      ],
+      "gloss": "very hungry",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1011770",
+      "sourceId": "1011770",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "ぼけ"
+      ],
+      "gloss": "fool",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1011940",
+      "sourceId": "1011940",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "ぽかん",
+        "ぱかん"
+      ],
+      "gloss": "vacantly",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1012050",
+      "sourceId": "1012050",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "まあ",
+        "まぁ",
+        "ま"
+      ],
+      "gloss": "just (e.g. \"just wait here\")",
+      "commonTags": [
+        "ichi1",
+        "spec1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1012440",
+      "sourceId": "1012440",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "めく"
+      ],
+      "gloss": "to show signs of ...",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1012480",
+      "sourceId": "1012480",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "もう",
+        "もぉ"
+      ],
+      "gloss": "already",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1012980",
+      "sourceId": "1012980",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "やる"
+      ],
+      "gloss": "to do",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1013190",
+      "sourceId": "1013190",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "より"
+      ],
+      "gloss": "than",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1099490",
+      "sourceId": "1099490",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "ばね",
+        "ぜんまい"
+      ],
+      "gloss": "spring (device)",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1150410",
+      "sourceId": "1150410",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "あい"
+      ],
+      "gloss": "love",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1151230",
+      "sourceId": "1151230",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "あく"
+      ],
+      "gloss": "evil",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1154230",
+      "sourceId": "1154230",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "あんぴ",
+        "あんぷ",
+        "あんぶ",
+        "あんび"
+      ],
+      "gloss": "safety",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1155060",
+      "sourceId": "1155060",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "いか",
+        "いげ"
+      ],
+      "gloss": "not exceeding ...",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1155100",
+      "sourceId": "1155100",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "いご"
+      ],
+      "gloss": "after this",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1156520",
+      "sourceId": "1156520",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "いぎ"
+      ],
+      "gloss": "meaning",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1156560",
+      "sourceId": "1156560",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "いし"
+      ],
+      "gloss": "will",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1156690",
+      "sourceId": "1156690",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "いと"
+      ],
+      "gloss": "intention",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1156720",
+      "sourceId": "1156720",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "いじ"
+      ],
+      "gloss": "stubbornness",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1156800",
+      "sourceId": "1156800",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "いみ"
+      ],
+      "gloss": "meaning",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1157070",
+      "sourceId": "1157070",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "いす"
+      ],
+      "gloss": "chair",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1167820",
+      "sourceId": "1167820",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "いね"
+      ],
+      "gloss": "rice plant (Oryza sativa)",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1169250",
+      "sourceId": "1169250",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "ひく"
+      ],
+      "gloss": "to pull",
+      "commonTags": [
+        "ichi1",
+        "spec1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1169870",
+      "sourceId": "1169870",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "のむ"
+      ],
+      "gloss": "to drink",
+      "commonTags": [
+        "ichi1",
+        "news2",
+        "spec1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1171680",
+      "sourceId": "1171680",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "はね",
+        "は"
+      ],
+      "gloss": "feather",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1174820",
+      "sourceId": "1174820",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "よむ"
+      ],
+      "gloss": "to compose (a Japanese poem)",
+      "commonTags": [
+        "ichi1",
+        "news2"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1174970",
+      "sourceId": "1174970",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "えき"
+      ],
+      "gloss": "liquid",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1176240",
+      "sourceId": "1176240",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "その"
+      ],
+      "gloss": "garden",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1176380",
+      "sourceId": "1176380",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "のべ"
+      ],
+      "gloss": "futures",
+      "commonTags": [
+        "ichi1",
+        "news2"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1177180",
+      "sourceId": "1177180",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "けむり",
+        "けむ",
+        "けぶ",
+        "けぶり"
+      ],
+      "gloss": "smoke",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1177500",
+      "sourceId": "1177500",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "ふち"
+      ],
+      "gloss": "rim",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1179140",
+      "sourceId": "1179140",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "おい"
+      ],
+      "gloss": "nephew",
+      "commonTags": [
+        "ichi1",
+        "news2"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1182830",
+      "sourceId": "1182830",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "おけ"
+      ],
+      "gloss": "bucket",
+      "commonTags": [
+        "ichi1",
+        "news2"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1184140",
+      "sourceId": "1184140",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "した"
+      ],
+      "gloss": "below",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1185200",
+      "sourceId": "1185200",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "へた"
+      ],
+      "gloss": "unskillful",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1191320",
+      "sourceId": "1191320",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "なつ"
+      ],
+      "gloss": "summer",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1191870",
+      "sourceId": "1191870",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "かぐ"
+      ],
+      "gloss": "furniture",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1196030",
+      "sourceId": "1196030",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "かこ"
+      ],
+      "gloss": "the past",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1197120",
+      "sourceId": "1197120",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "がか"
+      ],
+      "gloss": "painter",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1198180",
+      "sourceId": "1198180",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "あう"
+      ],
+      "gloss": "to meet",
+      "commonTags": [
+        "ichi1",
+        "news2"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1202410",
+      "sourceId": "1202410",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "かに"
+      ],
+      "gloss": "crab",
+      "commonTags": [
+        "ichi1",
+        "news2"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1203260",
+      "sourceId": "1203260",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "ほか"
+      ],
+      "gloss": "another place",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1204300",
+      "sourceId": "1204300",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "せき",
+        "しわぶき"
+      ],
+      "gloss": "cough",
+      "commonTags": [
+        "ichi1",
+        "news2"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1208000",
+      "sourceId": "1208000",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "わる"
+      ],
+      "gloss": "to divide",
+      "commonTags": [
+        "ichi1",
+        "news2"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1215400",
+      "sourceId": "1215400",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "まぢか",
+        "まじか"
+      ],
+      "gloss": "near",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1222310",
+      "sourceId": "1222310",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "きざ"
+      ],
+      "gloss": "affected",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1228490",
+      "sourceId": "1228490",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "ゆみ",
+        "ゆ"
+      ],
+      "gloss": "bow (weapon)",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1231690",
+      "sourceId": "1231690",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "きょねん",
+        "こぞ"
+      ],
+      "gloss": "last year",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1246510",
+      "sourceId": "1246510",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "くず"
+      ],
+      "gloss": "waste",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1258330",
+      "sourceId": "1258330",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "いぬ"
+      ],
+      "gloss": "dog (Canis (lupus) familiaris)",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1284430",
+      "sourceId": "1284430",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "あう",
+        "おう"
+      ],
+      "gloss": "to come together",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1287410",
+      "sourceId": "1287410",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "くろ"
+      ],
+      "gloss": "black",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1298970",
+      "sourceId": "1298970",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "ふだ",
+        "ふみた",
+        "ふんだ"
+      ],
+      "gloss": "ticket",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1324950",
+      "sourceId": "1324950",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "しゅ"
+      ],
+      "gloss": "(one's) master",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1335640",
+      "sourceId": "1335640",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "たて"
+      ],
+      "gloss": "the vertical",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1344210",
+      "sourceId": "1344210",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "しょ"
+      ],
+      "gloss": "various",
+      "commonTags": [
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1374530",
+      "sourceId": "1374530",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "ぜひ"
+      ],
+      "gloss": "certainly",
+      "commonTags": [
+        "ichi1",
+        "news1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    },
+    {
+      "id": "word:jmdict:1591990",
+      "sourceId": "1591990",
+      "sourceDataset": "JMdict_e",
+      "readings": [
+        "きをつける"
+      ],
+      "gloss": "to be careful",
+      "commonTags": [
+        "spec1",
+        "ichi1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "attribution": "JMdict/EDICT project; The Electronic Dictionary Research and Development Group (EDRDG); James William Breen"
+    }
+  ],
+  "examples": [
+    {
+      "kanaId": "kana:hiragana:3042",
+      "wordId": "word:jmdict:1150410",
+      "reading": "あい"
+    },
+    {
+      "kanaId": "kana:hiragana:3044",
+      "wordId": "word:jmdict:1179140",
+      "reading": "おい"
+    },
+    {
+      "kanaId": "kana:hiragana:3046",
+      "wordId": "word:jmdict:1198180",
+      "reading": "あう"
+    },
+    {
+      "kanaId": "kana:hiragana:3048",
+      "wordId": "word:jmdict:1001140",
+      "reading": "ええ"
+    },
+    {
+      "kanaId": "kana:hiragana:304a",
+      "wordId": "word:jmdict:1284430",
+      "reading": "おう"
+    },
+    {
+      "kanaId": "kana:hiragana:304b",
+      "wordId": "word:jmdict:1155060",
+      "reading": "いか"
+    },
+    {
+      "kanaId": "kana:hiragana:304d",
+      "wordId": "word:jmdict:1174970",
+      "reading": "えき"
+    },
+    {
+      "kanaId": "kana:hiragana:304f",
+      "wordId": "word:jmdict:1151230",
+      "reading": "あく"
+    },
+    {
+      "kanaId": "kana:hiragana:3051",
+      "wordId": "word:jmdict:1182830",
+      "reading": "おけ"
+    },
+    {
+      "kanaId": "kana:hiragana:3053",
+      "wordId": "word:jmdict:1196030",
+      "reading": "かこ"
+    },
+    {
+      "kanaId": "kana:hiragana:3055",
+      "wordId": "word:jmdict:1005110",
+      "reading": "さあ"
+    },
+    {
+      "kanaId": "kana:hiragana:3057",
+      "wordId": "word:jmdict:1156560",
+      "reading": "いし"
+    },
+    {
+      "kanaId": "kana:hiragana:3059",
+      "wordId": "word:jmdict:1157070",
+      "reading": "いす"
+    },
+    {
+      "kanaId": "kana:hiragana:305b",
+      "wordId": "word:jmdict:1204300",
+      "reading": "せき"
+    },
+    {
+      "kanaId": "kana:hiragana:305d",
+      "wordId": "word:jmdict:1006610",
+      "reading": "そう"
+    },
+    {
+      "kanaId": "kana:hiragana:305f",
+      "wordId": "word:jmdict:1184140",
+      "reading": "した"
+    },
+    {
+      "kanaId": "kana:hiragana:3061",
+      "wordId": "word:jmdict:1004500",
+      "reading": "こち"
+    },
+    {
+      "kanaId": "kana:hiragana:3064",
+      "wordId": "word:jmdict:1008030",
+      "reading": "つい"
+    },
+    {
+      "kanaId": "kana:hiragana:3066",
+      "wordId": "word:jmdict:1335640",
+      "reading": "たて"
+    },
+    {
+      "kanaId": "kana:hiragana:3068",
+      "wordId": "word:jmdict:1156690",
+      "reading": "いと"
+    },
+    {
+      "kanaId": "kana:hiragana:306a",
+      "wordId": "word:jmdict:1191320",
+      "reading": "なつ"
+    },
+    {
+      "kanaId": "kana:hiragana:306b",
+      "wordId": "word:jmdict:1202410",
+      "reading": "かに"
+    },
+    {
+      "kanaId": "kana:hiragana:306c",
+      "wordId": "word:jmdict:1258330",
+      "reading": "いぬ"
+    },
+    {
+      "kanaId": "kana:hiragana:306d",
+      "wordId": "word:jmdict:1167820",
+      "reading": "いね"
+    },
+    {
+      "kanaId": "kana:hiragana:306e",
+      "wordId": "word:jmdict:1176240",
+      "reading": "その"
+    },
+    {
+      "kanaId": "kana:hiragana:306f",
+      "wordId": "word:jmdict:1171680",
+      "reading": "はね"
+    },
+    {
+      "kanaId": "kana:hiragana:3072",
+      "wordId": "word:jmdict:1169250",
+      "reading": "ひく"
+    },
+    {
+      "kanaId": "kana:hiragana:3075",
+      "wordId": "word:jmdict:1177500",
+      "reading": "ふち"
+    },
+    {
+      "kanaId": "kana:hiragana:3078",
+      "wordId": "word:jmdict:1185200",
+      "reading": "へた"
+    },
+    {
+      "kanaId": "kana:hiragana:307b",
+      "wordId": "word:jmdict:1203260",
+      "reading": "ほか"
+    },
+    {
+      "kanaId": "kana:hiragana:307e",
+      "wordId": "word:jmdict:1012050",
+      "reading": "まあ"
+    },
+    {
+      "kanaId": "kana:hiragana:307f",
+      "wordId": "word:jmdict:1156800",
+      "reading": "いみ"
+    },
+    {
+      "kanaId": "kana:hiragana:3080",
+      "wordId": "word:jmdict:1169870",
+      "reading": "のむ"
+    },
+    {
+      "kanaId": "kana:hiragana:3081",
+      "wordId": "word:jmdict:1012440",
+      "reading": "めく"
+    },
+    {
+      "kanaId": "kana:hiragana:3082",
+      "wordId": "word:jmdict:1012480",
+      "reading": "もう"
+    },
+    {
+      "kanaId": "kana:hiragana:3084",
+      "wordId": "word:jmdict:1001560",
+      "reading": "おや"
+    },
+    {
+      "kanaId": "kana:hiragana:3086",
+      "wordId": "word:jmdict:1228490",
+      "reading": "ゆみ"
+    },
+    {
+      "kanaId": "kana:hiragana:3088",
+      "wordId": "word:jmdict:1174820",
+      "reading": "よむ"
+    },
+    {
+      "kanaId": "kana:hiragana:3089",
+      "wordId": "word:jmdict:1000520",
+      "reading": "あら"
+    },
+    {
+      "kanaId": "kana:hiragana:308a",
+      "wordId": "word:jmdict:1013190",
+      "reading": "より"
+    },
+    {
+      "kanaId": "kana:hiragana:308b",
+      "wordId": "word:jmdict:1012980",
+      "reading": "やる"
+    },
+    {
+      "kanaId": "kana:hiragana:308c",
+      "wordId": "word:jmdict:1000580",
+      "reading": "あれ"
+    },
+    {
+      "kanaId": "kana:hiragana:308d",
+      "wordId": "word:jmdict:1287410",
+      "reading": "くろ"
+    },
+    {
+      "kanaId": "kana:hiragana:308f",
+      "wordId": "word:jmdict:1208000",
+      "reading": "わる"
+    },
+    {
+      "kanaId": "kana:hiragana:3092",
+      "wordId": "word:jmdict:1591990",
+      "reading": "きをつける"
+    },
+    {
+      "kanaId": "kana:hiragana:3093",
+      "wordId": "word:jmdict:1005340",
+      "reading": "さん"
+    },
+    {
+      "kanaId": "kana:hiragana:304c",
+      "wordId": "word:jmdict:1197120",
+      "reading": "がか"
+    },
+    {
+      "kanaId": "kana:hiragana:304e",
+      "wordId": "word:jmdict:1156520",
+      "reading": "いぎ"
+    },
+    {
+      "kanaId": "kana:hiragana:3050",
+      "wordId": "word:jmdict:1191870",
+      "reading": "かぐ"
+    },
+    {
+      "kanaId": "kana:hiragana:3052",
+      "wordId": "word:jmdict:1155060",
+      "reading": "いげ"
+    },
+    {
+      "kanaId": "kana:hiragana:3054",
+      "wordId": "word:jmdict:1155100",
+      "reading": "いご"
+    },
+    {
+      "kanaId": "kana:hiragana:3056",
+      "wordId": "word:jmdict:1222310",
+      "reading": "きざ"
+    },
+    {
+      "kanaId": "kana:hiragana:3058",
+      "wordId": "word:jmdict:1156720",
+      "reading": "いじ"
+    },
+    {
+      "kanaId": "kana:hiragana:305a",
+      "wordId": "word:jmdict:1246510",
+      "reading": "くず"
+    },
+    {
+      "kanaId": "kana:hiragana:305c",
+      "wordId": "word:jmdict:1374530",
+      "reading": "ぜひ"
+    },
+    {
+      "kanaId": "kana:hiragana:305e",
+      "wordId": "word:jmdict:1231690",
+      "reading": "こぞ"
+    },
+    {
+      "kanaId": "kana:hiragana:3060",
+      "wordId": "word:jmdict:1298970",
+      "reading": "ふだ"
+    },
+    {
+      "kanaId": "kana:hiragana:3062",
+      "wordId": "word:jmdict:1215400",
+      "reading": "まぢか"
+    },
+    {
+      "kanaId": "kana:hiragana:3065",
+      "wordId": "word:jmdict:1006460",
+      "reading": "づれる"
+    },
+    {
+      "kanaId": "kana:hiragana:3067",
+      "wordId": "word:jmdict:1008450",
+      "reading": "では"
+    },
+    {
+      "kanaId": "kana:hiragana:3069",
+      "wordId": "word:jmdict:1008910",
+      "reading": "どう"
+    },
+    {
+      "kanaId": "kana:hiragana:3070",
+      "wordId": "word:jmdict:1099490",
+      "reading": "ばね"
+    },
+    {
+      "kanaId": "kana:hiragana:3073",
+      "wordId": "word:jmdict:1010590",
+      "reading": "ひび"
+    },
+    {
+      "kanaId": "kana:hiragana:3076",
+      "wordId": "word:jmdict:1177180",
+      "reading": "けぶ"
+    },
+    {
+      "kanaId": "kana:hiragana:3079",
+      "wordId": "word:jmdict:1176380",
+      "reading": "のべ"
+    },
+    {
+      "kanaId": "kana:hiragana:307c",
+      "wordId": "word:jmdict:1011770",
+      "reading": "ぼけ"
+    },
+    {
+      "kanaId": "kana:hiragana:3071",
+      "wordId": "word:jmdict:1011940",
+      "reading": "ぱかん"
+    },
+    {
+      "kanaId": "kana:hiragana:3074",
+      "wordId": "word:jmdict:1010900",
+      "reading": "ぴたり"
+    },
+    {
+      "kanaId": "kana:hiragana:3077",
+      "wordId": "word:jmdict:1154230",
+      "reading": "あんぷ"
+    },
+    {
+      "kanaId": "kana:hiragana:307a",
+      "wordId": "word:jmdict:1011540",
+      "reading": "ぺこぺこ"
+    },
+    {
+      "kanaId": "kana:hiragana:307d",
+      "wordId": "word:jmdict:1011940",
+      "reading": "ぽかん"
+    },
+    {
+      "kanaId": "kana:hiragana:3063",
+      "wordId": "word:jmdict:1006610",
+      "reading": "そっ"
+    },
+    {
+      "kanaId": "kana:hiragana:3083",
+      "wordId": "word:jmdict:1005900",
+      "reading": "じゃ"
+    },
+    {
+      "kanaId": "kana:hiragana:3085",
+      "wordId": "word:jmdict:1324950",
+      "reading": "しゅ"
+    },
+    {
+      "kanaId": "kana:hiragana:3087",
+      "wordId": "word:jmdict:1344210",
+      "reading": "しょ"
+    }
+  ]
+}
