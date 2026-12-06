@@ -1,5 +1,5 @@
 /* KanaBridge service worker (app-shell caching for offline use) */
-const CACHE_NAME = "kanabridge-v1";
+const CACHE_NAME = "kanabridge-v6";
 const APP_SHELL = [
   "./",
   "./index.html",

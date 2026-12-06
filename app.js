@@ -8,6 +8,7 @@
     ui: "kanabridge_v1_ui",
     srs: "kanabridge_v1_srs",
     stats: "kanabridge_v1_stats",
+    lastTab: "kanabridge_last_tab",
     history: "nihongo_history",
     saved: "nihongo_saved_cards",
     theme: "nihongo_theme",
@@ -29,6 +30,9 @@
   }
   function todayKey() {
     const d = new Date();
+    return dateKey(d);
+  }
+  function dateKey(d) {
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, "0");
     const day = String(d.getDate()).padStart(2, "0");
@@ -60,8 +64,10 @@
       type: uiSaved.kanaQuizType || "kana-to-romaji",
       script: uiSaved.kanaScript || "both"
     },
+    dailyGoalMinutes: [5, 10, 20].includes(Number(uiSaved.dailyGoalMinutes)) ? Number(uiSaved.dailyGoalMinutes) : 10,
+    learnedKana: Array.isArray(uiSaved.learnedKana) ? uiSaved.learnedKana.filter((r) => KANA_DATA.some((item) => item?.r === r)) : [],
     srs: loadJSON(STORE.srs, {}),
-    stats: loadJSON(STORE.stats, { days: {}, lastStudyDate: null, streak: 0 }),
+    stats: loadJSON(STORE.stats, { days: {}, lastStudyDate: null, streak: 0, studyTime: null }),
     session: null // { active, total, reviewed, correct, again, startedAt, deckKey }
   };
 
@@ -135,7 +141,9 @@
       answerMode: state.answerMode,
       kanaMode: state.kanaMode,
       kanaQuizType: state.quiz.type,
-      kanaScript: state.quiz.script
+      kanaScript: state.quiz.script,
+      dailyGoalMinutes: state.dailyGoalMinutes,
+      learnedKana: state.learnedKana
     });
   }
   function saveSRS() { saveJSON(STORE.srs, state.srs); }
@@ -165,29 +173,105 @@
       };
       saveSRS();
     }
+    normalizeSrsEntry(state.srs[deckKey][id]);
     return state.srs[deckKey][id];
+  }
+
+  const MAX_SRS_INTERVAL_DAYS = 180;
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const AGAIN_INTERVAL_DAYS = 10 / (24 * 60);
+  const NEW_CARDS_PER_DAY = 10;
+
+  function normalizeSrsEntry(entry) {
+    if (!entry || typeof entry !== "object") return false;
+    let changed = false;
+    const interval = Number(entry.intervalDays);
+    if (!Number.isFinite(interval) || interval < 0) {
+      entry.intervalDays = 0;
+      changed = true;
+    } else if (interval > MAX_SRS_INTERVAL_DAYS) {
+      entry.intervalDays = MAX_SRS_INTERVAL_DAYS;
+      changed = true;
+    }
+
+    const now = Date.now();
+    const dueAt = Number(entry.dueAt);
+    if (!Number.isFinite(dueAt)) {
+      entry.dueAt = now;
+      changed = true;
+    }
+    const lastReviewedAt = Number(entry.lastReviewedAt);
+    const scheduleFrom = Number.isFinite(lastReviewedAt) && lastReviewedAt > 0 ? lastReviewedAt : now;
+    const maxDueAt = scheduleFrom + entry.intervalDays * DAY_MS;
+    if (entry.dueAt > maxDueAt) {
+      entry.dueAt = maxDueAt;
+      changed = true;
+    }
+    return changed;
+  }
+
+  function normalizeStoredSrs() {
+    let changed = false;
+    Object.values(state.srs).forEach((deckEntries) => {
+      if (!deckEntries || typeof deckEntries !== "object") return;
+      Object.values(deckEntries).forEach((entry) => {
+        if (normalizeSrsEntry(entry)) changed = true;
+      });
+    });
+    if (changed) saveSRS();
   }
 
   function isDue(entry) { return !entry || entry.dueAt <= Date.now(); }
   function isMastered(entry) { return !!entry && entry.intervalDays >= 21 && entry.reps >= 3; }
 
+  function intervalForRating(entry, rating) {
+    if (rating === "again") return AGAIN_INTERVAL_DAYS;
+    const reps = Number(entry?.reps) || 0;
+    const interval = Number(entry?.intervalDays) || 0;
+    if (reps === 0 || interval <= 0) {
+      return rating === "hard" ? 1 : rating === "good" ? 3 : 7;
+    }
+    const ease = Number(entry.ease) || 2.3;
+    const multiplier = rating === "hard" ? 1.2 : rating === "easy" ? ease * 1.3 : ease;
+    return Math.min(MAX_SRS_INTERVAL_DAYS, Math.max(interval + 1, Math.round(interval * multiplier)));
+  }
+
+  function formatInterval(days) {
+    const mins = Math.max(1, Math.round(days * 24 * 60));
+    if (mins < 60) return `${mins} ${mins === 1 ? "minute" : "minutes"}`;
+    if (days < 1) {
+      const hours = Math.max(1, Math.round(days * 24));
+      return `${hours} ${hours === 1 ? "hour" : "hours"}`;
+    }
+    const wholeDays = Math.max(1, Math.round(days));
+    return `${wholeDays} ${wholeDays === 1 ? "day" : "days"}`;
+  }
+
+  function nextReviewText(entry) {
+    normalizeSrsEntry(entry);
+    const remaining = entry.dueAt - Date.now();
+    return remaining <= 0 ? "due now" : `in ${formatInterval(remaining / DAY_MS)}`;
+  }
+
   function formatDue(entry) {
     if (!entry) return "New";
+    normalizeSrsEntry(entry);
     if (entry.dueAt <= Date.now()) return "Due now";
     const diffMs = entry.dueAt - Date.now();
-    const mins = Math.round(diffMs / 60000);
+    const mins = Math.ceil(diffMs / 60000);
     if (mins < 60) return `Due in ${mins}m`;
-    const hrs = Math.round(mins / 60);
+    const hrs = Math.ceil(mins / 60);
     if (hrs < 24) return `Due in ${hrs}h`;
-    const days = Math.round(hrs / 24);
+    const days = Math.ceil(hrs / 24);
     return `Due in ${days}d`;
   }
 
   function scheduleCard(deckKey, card, rating) {
     const entry = getSrsEntry(deckKey, card);
+    const isNewCard = entry.lastReviewedAt == null;
     const now = Date.now();
     let ease = entry.ease ?? 2.3;
-    let interval = entry.intervalDays ?? 0;
+    let interval = intervalForRating(entry, rating);
     let reps = entry.reps ?? 0;
     let lapses = entry.lapses ?? 0;
 
@@ -195,28 +279,21 @@
       reps = 0;
       lapses += 1;
       ease = Math.max(1.3, ease - 0.2);
-      interval = 0;
-      entry.dueAt = now; // due immediately
+      entry.dueAt = now + interval * DAY_MS;
     } else if (rating === "hard") {
       reps += 1;
       ease = Math.max(1.3, ease - 0.15);
-      interval = interval <= 0 ? 1 : Math.max(1, Math.round(interval * 1.2));
-      entry.dueAt = now + interval * 24 * 60 * 60 * 1000;
+      entry.dueAt = now + interval * DAY_MS;
     } else if (rating === "good") {
       reps += 1;
-      if (interval <= 0) interval = 1;
-      else if (reps === 2) interval = 3;
-      else interval = Math.max(1, Math.round(interval * ease));
-      entry.dueAt = now + interval * 24 * 60 * 60 * 1000;
+      entry.dueAt = now + interval * DAY_MS;
     } else if (rating === "easy") {
       reps += 1;
       ease = Math.min(3.0, ease + 0.1);
-      if (interval <= 0) interval = 2;
-      else if (reps === 2) interval = 4;
-      else interval = Math.max(1, Math.round(interval * ease * 1.3));
-      entry.dueAt = now + interval * 24 * 60 * 60 * 1000;
+      entry.dueAt = now + interval * DAY_MS;
     }
 
+    interval = Math.min(MAX_SRS_INTERVAL_DAYS, interval);
     entry.ease = ease;
     entry.intervalDays = interval;
     entry.reps = reps;
@@ -227,7 +304,7 @@
     if (!state.srs[deckKey]) state.srs[deckKey] = {};
     state.srs[deckKey][cardId(deckKey, card)] = entry;
     saveSRS();
-    recordStudy(rating !== "again");
+    recordStudy(rating !== "again", isNewCard);
     return entry;
   }
 
@@ -236,15 +313,18 @@
   // =========================
   function ensureStatsDay(day) {
     if (!state.stats.days) state.stats.days = {};
-    if (!state.stats.days[day]) state.stats.days[day] = { reviews: 0, correct: 0 };
+    if (!state.stats.days[day]) state.stats.days[day] = { reviews: 0, correct: 0, newCardsReviewed: 0 };
+    const newCardsReviewed = Number(state.stats.days[day].newCardsReviewed);
+    state.stats.days[day].newCardsReviewed = Number.isFinite(newCardsReviewed) ? Math.max(0, Math.floor(newCardsReviewed)) : 0;
     return state.stats.days[day];
   }
 
-  function recordStudy(correct) {
+  function recordStudy(correct, isNewCard = false) {
     const day = todayKey();
     const bucket = ensureStatsDay(day);
     bucket.reviews += 1;
     if (correct) bucket.correct += 1;
+    if (isNewCard) bucket.newCardsReviewed += 1;
 
     // streak
     const last = state.stats.lastStudyDate;
@@ -285,9 +365,30 @@
     return VOCAB_DECKS[deckKey] || [];
   }
 
+  function getRemainingNewCardCount() {
+    const bucket = state.stats.days?.[todayKey()];
+    const reviewed = Math.max(0, Math.floor(Number(bucket?.newCardsReviewed) || 0));
+    return Math.max(0, NEW_CARDS_PER_DAY - reviewed);
+  }
+
+  function getDueCards(deckKey, cards) {
+    if (!getDeckCards(deckKey).length) return [];
+    let newCardsAdded = 0;
+    const remainingNewCards = getRemainingNewCardCount();
+    return cards.filter((card) => {
+      const entry = state.srs?.[deckKey]?.[cardId(deckKey, card)];
+      if (!entry || entry.lastReviewedAt == null) {
+        if (newCardsAdded >= remainingNewCards) return false;
+        newCardsAdded += 1;
+        return true;
+      }
+      return isDue(entry);
+    });
+  }
+
   function getDueCount(deckKey) {
     const cards = getDeckCards(deckKey);
-    return cards.filter((c) => isDue(state.srs?.[deckKey]?.[cardId(deckKey, c)])).length;
+    return getDueCards(deckKey, cards).length;
   }
   function getMasteredCount(deckKey) {
     const cards = getDeckCards(deckKey);
@@ -295,22 +396,139 @@
   }
   function getTotalDueCount() {
     const keys = Object.keys(VOCAB_DECKS).concat(state.savedCards.length ? ["saved"] : []);
-    return keys.reduce((sum, k) => sum + getDueCount(k), 0);
+    let reviewedDue = 0;
+    let unseenCards = 0;
+    keys.forEach((key) => {
+      getDeckCards(key).forEach((card) => {
+        const entry = state.srs?.[key]?.[cardId(key, card)];
+        if (!entry || entry.lastReviewedAt == null) unseenCards += 1;
+        else if (isDue(entry)) reviewedDue += 1;
+      });
+    });
+    return reviewedDue + Math.min(unseenCards, getRemainingNewCardCount());
   }
   function getTotalMasteredCount() {
     const keys = Object.keys(VOCAB_DECKS).concat(state.savedCards.length ? ["saved"] : []);
     return keys.reduce((sum, k) => sum + getMasteredCount(k), 0);
   }
 
+  function renderKanaProgress() {
+    const total = KANA_DATA.filter(Boolean).length;
+    const learned = Math.min(total, new Set(state.learnedKana).size);
+    const label = byId("stat-kana-progress");
+    const bar = byId("stat-kana-progressbar");
+    const fill = byId("stat-kana-progress-fill");
+    if (label) label.textContent = `${learned} of ${total} kana`;
+    if (bar) bar.setAttribute("aria-valuenow", String(learned));
+    if (fill) fill.style.width = `${total ? (learned / total) * 100 : 0}%`;
+    const chartLabel = byId("kana-learned-count");
+    const chartBar = byId("kana-chart-progressbar");
+    const chartFill = byId("kana-chart-progress-fill");
+    if (chartLabel) chartLabel.textContent = `${learned} of ${total} learned`;
+    if (chartBar) chartBar.setAttribute("aria-valuenow", String(learned));
+    if (chartFill) chartFill.style.width = `${total ? (learned / total) * 100 : 0}%`;
+  }
+
+  function renderDailyGoal() {
+    const goal = state.dailyGoalMinutes;
+    const studyTime = state.stats.studyTime;
+    const seconds = studyTime?.date === todayKey() ? Math.max(0, Number(studyTime.seconds) || 0) : 0;
+    const progress = Math.min(1, seconds / (goal * 60));
+    const minutes = Math.floor(seconds / 60);
+    const ring = byId("daily-goal-ring");
+    const minuteLabel = byId("daily-goal-minutes");
+    const progressLabel = byId("daily-goal-progress");
+    if (ring) ring.style.strokeDashoffset = String(201.06 * (1 - progress));
+    if (minuteLabel) minuteLabel.textContent = String(minutes);
+    if (progressLabel) progressLabel.textContent = `${minutes} of ${goal} min`;
+    $$(".goal-option").forEach((button) => {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.goalMinutes) === goal));
+    });
+  }
+
+  function renderWordOfDay() {
+    const words = Object.entries(VOCAB_DECKS)
+      .filter(([deckKey]) => deckKey !== "numbers")
+      .flatMap(([, cards]) => cards);
+    if (!words.length) return;
+    const day = new Date(`${todayKey()}T00:00:00`);
+    const dayNumber = Math.floor(day.getTime() / 86400000);
+    state.wordOfDay = words[((dayNumber % words.length) + words.length) % words.length];
+    const word = state.wordOfDay;
+    const jp = byId("word-day-jp");
+    const reading = byId("word-day-reading");
+    const meaning = byId("word-day-meaning");
+    const note = byId("word-day-note");
+    if (jp) jp.textContent = word.jp;
+    if (reading) reading.textContent = word.romaji;
+    if (meaning) meaning.textContent = word.en;
+    if (note) note.textContent = word.note || "";
+  }
+
+  function renderWeeklyStreak() {
+    const daysEl = byId("streak-days");
+    const countEl = byId("home-streak-count");
+    if (countEl) countEl.textContent = String(getStreak());
+    if (!daysEl) return;
+    daysEl.replaceChildren();
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    for (let offset = 6; offset >= 0; offset -= 1) {
+      const date = new Date(today);
+      date.setDate(today.getDate() - offset);
+      const key = dateKey(date);
+      const studied = Number(state.stats.days?.[key]?.reviews) > 0;
+      const item = document.createElement("div");
+      item.className = `streak-day${studied ? " is-complete" : ""}${offset === 0 ? " is-today" : ""}`;
+      item.setAttribute("aria-label", `${date.toLocaleDateString(undefined, { weekday: "long" })}: ${studied ? "studied" : "no study recorded"}${offset === 0 ? ", today" : ""}`);
+      const dot = document.createElement("span");
+      dot.className = "streak-day-dot";
+      dot.setAttribute("aria-hidden", "true");
+      const label = document.createElement("span");
+      label.textContent = date.toLocaleDateString(undefined, { weekday: "short" });
+      item.append(dot, label);
+      daysEl.appendChild(item);
+    }
+  }
+
+  function startDailyStudyTimer() {
+    let lastActivityAt = Date.now();
+    let lastTickAt = Date.now();
+    let lastSaveAt = Date.now();
+    const markActive = () => { lastActivityAt = Date.now(); };
+    document.addEventListener("pointerdown", markActive, { passive: true });
+    document.addEventListener("keydown", markActive);
+    document.addEventListener("wheel", markActive, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      lastTickAt = Date.now();
+      if (!document.hidden) markActive();
+    });
+    window.addEventListener("pagehide", saveStats);
+    window.setInterval(() => {
+      const now = Date.now();
+      const elapsed = Math.min(5, Math.max(0, (now - lastTickAt) / 1000));
+      lastTickAt = now;
+      if (document.hidden || now - lastActivityAt > 60000) return;
+      if (state.stats.studyTime?.date !== todayKey()) state.stats.studyTime = { date: todayKey(), seconds: 0 };
+      state.stats.studyTime.seconds += elapsed;
+      renderDailyGoal();
+      if (now - lastSaveAt >= 15000) {
+        saveStats();
+        lastSaveAt = now;
+      }
+    }, 1000);
+  }
+
   function renderStats() {
     const streakEl = byId("stat-streak");
     const dueEl = byId("stat-due");
-    const reviewedEl = byId("stat-reviewed");
-    const masteredEl = byId("stat-mastered");
     if (streakEl) streakEl.textContent = String(getStreak());
     if (dueEl) dueEl.textContent = String(getTotalDueCount());
-    if (reviewedEl) reviewedEl.textContent = String(getReviewedToday());
-    if (masteredEl) masteredEl.textContent = String(getTotalMasteredCount());
+    const homeDue = byId("home-due-copy");
+    if (homeDue) homeDue.textContent = `${getTotalDueCount()} cards due today`;
+    renderKanaProgress();
+    renderDailyGoal();
+    renderWeeklyStreak();
   }
 
   // =========================
@@ -370,12 +588,14 @@
     updateEngineStatus();
   });
   byId("reset-progress-btn")?.addEventListener("click", () => {
-    const ok = window.confirm("Reset study progress (SRS schedule, stats, streak)? Your saved phrases and history will stay.");
+    const ok = window.confirm("Reset study progress (SRS schedule, kana mastery, study time, stats, and streak)? Your saved phrases and history will stay.");
     if (!ok) return;
     state.srs = {};
-    state.stats = { days: {}, lastStudyDate: null, streak: 0 };
+    state.stats = { days: {}, lastStudyDate: null, streak: 0, studyTime: null };
+    state.learnedKana = [];
     saveSRS();
     saveStats();
+    saveUI();
     renderStats();
     renderFlashcards();
     showFooterStatus("Progress reset.");
@@ -427,7 +647,7 @@
       const ok = window.confirm("Import this backup? This will replace your current local progress/settings on this device.");
       if (!ok) return;
 
-      if (data.srs && typeof data.srs === "object") { state.srs = data.srs; saveSRS(); }
+      if (data.srs && typeof data.srs === "object") { state.srs = data.srs; normalizeStoredSrs(); saveSRS(); }
       if (data.stats && typeof data.stats === "object") { state.stats = data.stats; saveStats(); }
       if (Array.isArray(data.history)) { state.history = data.history.slice(0, 20); saveJSON(STORE.history, state.history); }
       if (Array.isArray(data.savedCards)) { state.savedCards = data.savedCards; saveJSON(STORE.saved, state.savedCards); }
@@ -440,6 +660,10 @@
         state.kanaMode = data.ui.kanaMode || state.kanaMode;
         state.quiz.type = data.ui.kanaQuizType || state.quiz.type;
         state.quiz.script = data.ui.kanaScript || state.quiz.script;
+        if ([5, 10, 20].includes(Number(data.ui.dailyGoalMinutes))) state.dailyGoalMinutes = Number(data.ui.dailyGoalMinutes);
+        if (Array.isArray(data.ui.learnedKana)) {
+          state.learnedKana = data.ui.learnedKana.filter((r) => KANA_DATA.some((item) => item?.r === r));
+        }
       }
       if (typeof data.theme === "string") {
         localStorage.setItem(STORE.theme, data.theme);
@@ -457,6 +681,8 @@
       setKanaMode(state.kanaMode);
       renderFlashcards();
       renderStats();
+      const homeDue = byId("home-due-copy");
+      if (homeDue) homeDue.textContent = `${getTotalDueCount()} cards due today`;
       syncAnswerModeUI();
       showFooterStatus("Backup imported.");
     } catch (err) {
@@ -472,12 +698,29 @@
   function setActiveTab(tabName) {
     $$(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
     $$(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tabName}`));
+    if (tabName !== "home") localStorage.setItem(STORE.lastTab, tabName);
+    if (tabName === "vocab") window.scrollTo(0, 0);
   }
   $$(".nav-tab").forEach((btn) => {
     btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
   });
   $$("[data-open-tab]").forEach((btn) => {
     btn.addEventListener("click", () => setActiveTab(btn.dataset.openTab));
+  });
+  byId("continue-btn")?.addEventListener("click", () => {
+    const allowedTabs = ["translate", "kana", "vocab"];
+    const lastTab = localStorage.getItem(STORE.lastTab);
+    setActiveTab(allowedTabs.includes(lastTab) ? lastTab : "translate");
+  });
+  byId("word-day-audio")?.addEventListener("click", () => {
+    if (state.wordOfDay) speakJapanese(state.wordOfDay.jp);
+  });
+  $$(".goal-option").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.dailyGoalMinutes = Number(button.dataset.goalMinutes);
+      saveUI();
+      renderDailyGoal();
+    });
   });
 
   // =========================
@@ -757,16 +1000,28 @@
       savePhraseBtn.textContent = "+ Save to Flashcards";
     }
 
-    state.history.unshift({
+    addTranslationToHistory({
       src: originalText,
       tgt: result.translation,
       romaji: result.romaji || "",
       direction: state.direction,
       ts: Date.now()
     });
-    state.history = state.history.slice(0, 10);
-    saveJSON(STORE.history, state.history);
     renderHistory();
+  }
+
+  function translationHistoryKey(item) {
+    const source = String(item?.src || "").trim().replace(/\s+/g, " ").toLocaleLowerCase();
+    return source ? `${item?.direction || "en-ja"}|${source}` : null;
+  }
+
+  function addTranslationToHistory(item) {
+    const key = translationHistoryKey(item);
+    state.history = [
+      item,
+      ...state.history.filter((entry) => !key || translationHistoryKey(entry) !== key)
+    ].slice(0, 10);
+    saveJSON(STORE.history, state.history);
   }
 
   byId("translate-btn")?.addEventListener("click", runTranslation);
@@ -819,6 +1074,18 @@
   function renderHistory() {
     const list = byId("history-list");
     if (!list) return;
+    const seen = new Set();
+    const uniqueHistory = [];
+    state.history.forEach((item) => {
+      const key = translationHistoryKey(item);
+      if (key && seen.has(key)) return;
+      if (key) seen.add(key);
+      uniqueHistory.push(item);
+    });
+    if (uniqueHistory.length !== state.history.length) {
+      state.history = uniqueHistory;
+      saveJSON(STORE.history, state.history);
+    }
     if (!state.history.length) {
       list.innerHTML = '<p class="muted small">Your recent translations will appear here.</p>';
       return;
@@ -1014,6 +1281,11 @@
     if (isCorrect) {
       state.quiz.score += 1;
       state.quiz.streak += 1;
+      if (!state.learnedKana.includes(current.r)) {
+        state.learnedKana.push(current.r);
+        saveUI();
+        renderKanaProgress();
+      }
       btn.classList.add("correct");
       if (feedback) {
         feedback.textContent = `Correct! ${current.char} = "${current.r}"`;
@@ -1041,7 +1313,7 @@
 
   function setKanaMode(mode) {
     state.kanaMode = mode;
-    $$(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.kanaMode === mode));
+    $$("#kana-mode-control .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.kanaMode === mode));
     const chart = byId("kana-chart-view");
     const quiz = byId("kana-quiz-view");
     if (mode === "quiz") {
@@ -1057,7 +1329,7 @@
     saveUI();
   }
 
-  $$(".seg-btn").forEach((btn) => {
+  $$("#kana-mode-control .seg-btn").forEach((btn) => {
     btn.addEventListener("click", () => setKanaMode(btn.dataset.kanaMode));
   });
 
@@ -1087,8 +1359,12 @@
   function getStudyQueue() {
     const cards = getActiveDeckCards();
     if (state.studyMode !== "due") return cards;
-    const due = cards.filter((c) => isDue(state.srs?.[state.deckKey]?.[cardId(state.deckKey, c)]));
+    const due = getDueCards(state.deckKey, cards);
     return due.length ? due : cards; // fallback to all if nothing due
+  }
+
+  function getReviewQueueCount() {
+    return state.studyMode === "due" ? getDueCount(state.deckKey) : getActiveDeckCards().length;
   }
 
   function clampCardIndex() {
@@ -1155,7 +1431,7 @@
     if (!val) { feedback.textContent = "Type an answer first."; feedback.className = "answer-feedback bad"; return; }
     const ok = isAnswerCorrect(val, card);
     // reveal card so user sees the answer
-    byId("flashcard")?.classList.add("flipped");
+    setFlashcardFlipped(true);
     if (ok) {
       feedback.textContent = `Correct — ${card.en}${card.romaji ? ` (${card.romaji})` : ""}`;
       feedback.className = "answer-feedback good";
@@ -1181,7 +1457,7 @@
     const counterEl = byId("deck-counter");
     const progressEl = byId("deck-progress-bar");
 
-    if (cardEl) cardEl.classList.remove("flipped");
+    if (cardEl) setFlashcardFlipped(false);
 
     if (!card) {
       if (jpEl) jpEl.textContent = "—";
@@ -1202,7 +1478,10 @@
     const showingDueFallback = isDueMode && dueCount === 0 && deck.length > 0;
 
     if (categoryEl) categoryEl.textContent = deckName;
-    if (jpEl) jpEl.textContent = card.jp;
+    if (jpEl) {
+      jpEl.textContent = card.jp;
+      jpEl.classList.toggle("is-long", Array.from(card.jp).length >= 7);
+    }
     if (romajiElFc) romajiElFc.textContent = card.romaji || "";
     if (enEl) enEl.textContent = card.en;
     if (noteEl) noteEl.textContent = card.note || "";
@@ -1225,11 +1504,12 @@
       if (showingDueFallback) {
         feedback.textContent = "Nothing due right now. You’re reviewing all cards — nice work.";
       } else if (entry) {
-        feedback.textContent = `Last: ${entry.lastRating || "—"} · ${formatDue(entry)} · Ease ${Number(entry.ease || 2.3).toFixed(2)}`;
+        feedback.textContent = `Next review: ${nextReviewText(entry)}.`;
       } else {
         feedback.textContent = "New card. Flip it, then rate how well you knew it.";
       }
     }
+    renderSrsButtons(entry);
 
     // Clear SRS button selected state
     $$(".srs-btn").forEach((b) => b.classList.remove("selected"));
@@ -1248,6 +1528,23 @@
     renderStats();
     renderVocabList();
     renderSessionUI();
+  }
+
+  function renderSrsButtons(entry) {
+    $$(".srs-btn").forEach((button) => {
+      const label = button.querySelector(".srs-btn-sub");
+      if (label) label.textContent = formatInterval(intervalForRating(entry, button.dataset.srsRating));
+    });
+  }
+
+  function setFlashcardFlipped(flipped) {
+    const card = byId("flashcard");
+    if (!card) return;
+    card.classList.toggle("flipped", flipped);
+    card.setAttribute("aria-pressed", String(flipped));
+    byId("flashcard-stage")?.classList.toggle("is-flipped", flipped);
+    const flipButton = byId("fc-flip-btn");
+    if (flipButton) flipButton.textContent = flipped ? "Hide answer" : "Flip card";
   }
 
   function renderVocabList() {
@@ -1289,7 +1586,7 @@
           ${mastered ? '<span class="due-badge ok">Mastered</span>' : (due ? '<span class="due-badge">Due</span>' : `<span class="due-badge ok">${escapeHtml(formatDue(entry))}</span>`)}
         </span>
       `;
-      row.title = entry ? `${formatDue(entry)} · ease ${Number(entry.ease || 2.3).toFixed(2)}` : "New card";
+      row.title = entry ? formatDue(entry) : "New card";
       row.addEventListener("click", () => {
         // If in current queue, jump to it; otherwise switch to all mode and find it
         let queueIndex = q.findIndex((c) => cardId(state.deckKey, c) === id);
@@ -1310,7 +1607,7 @@
   }
 
   // Session
-  function startSession(size = 10) {
+  function startSession(size = getReviewQueueCount()) {
     const q = getStudyQueue();
     const total = Math.min(size, q.length);
     if (total <= 0) { showFooterStatus("No cards available for a session."); return; }
@@ -1365,11 +1662,16 @@
     if (!status || !startBtn || !endBtn) return;
     if (s && s.active) {
       status.textContent = `${s.reviewed} / ${s.total} reviewed`;
+      status.classList.remove("hidden");
       startBtn.classList.add("hidden");
       endBtn.classList.remove("hidden");
       summary?.classList.add("hidden");
     } else {
-      status.textContent = "No active session";
+      status.textContent = "";
+      status.classList.add("hidden");
+      const count = getReviewQueueCount();
+      startBtn.textContent = `Start review (${count})`;
+      startBtn.disabled = count === 0;
       startBtn.classList.remove("hidden");
       endBtn.classList.add("hidden");
     }
@@ -1418,11 +1720,7 @@
 
     const feedback = byId("srs-feedback");
     if (feedback) {
-      const label = rating === "again" ? "Will show again soon." :
-        rating === "hard" ? `Scheduled: ${formatDue(entry)}.` :
-        rating === "good" ? `Scheduled: ${formatDue(entry)}.` :
-        `Scheduled: ${formatDue(entry)}. Nice!`;
-      feedback.textContent = label;
+      feedback.textContent = `Next review: ${nextReviewText(entry)}.`;
     }
 
     // Move forward after a short pause so the user sees feedback
@@ -1476,17 +1774,25 @@
     if (e.key === "Enter") { e.preventDefault(); checkTypedAnswer(); }
   });
 
-  byId("start-session-btn")?.addEventListener("click", () => startSession(10));
+  byId("start-session-btn")?.addEventListener("click", () => startSession());
   byId("end-session-btn")?.addEventListener("click", () => { endSession(true); showFooterStatus("Session ended."); });
 
   byId("flashcard")?.addEventListener("click", () => {
-    byId("flashcard")?.classList.toggle("flipped");
+    const card = byId("flashcard");
+    setFlashcardFlipped(!card?.classList.contains("flipped"));
   });
   byId("flashcard")?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") { e.preventDefault(); byId("flashcard")?.classList.toggle("flipped"); }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const card = byId("flashcard");
+      setFlashcardFlipped(!card?.classList.contains("flipped"));
+    }
   });
 
-  byId("fc-flip-btn")?.addEventListener("click", () => byId("flashcard")?.classList.toggle("flipped"));
+  byId("fc-flip-btn")?.addEventListener("click", () => {
+    const card = byId("flashcard");
+    setFlashcardFlipped(!card?.classList.contains("flipped"));
+  });
   byId("fc-next-btn")?.addEventListener("click", goToNextCard);
   byId("fc-prev-btn")?.addEventListener("click", goToPrevCard);
   byId("fc-speak-btn")?.addEventListener("click", () => {
@@ -1502,6 +1808,7 @@
     while (next === state.cardIndex && tries < 10) { next = Math.floor(Math.random() * q.length); tries++; }
     state.cardIndex = next;
     renderFlashcards();
+    byId("fc-shuffle-btn")?.closest("details")?.removeAttribute("open");
     showFooterStatus("Shuffled.");
   });
 
@@ -1520,13 +1827,13 @@
     if (!vocabActive) return;
     const tag = (e.target.tagName || "").toLowerCase();
     if (tag === "input" || tag === "textarea" || tag === "select" || e.target.isContentEditable) return;
-    if (e.code === "Space") { e.preventDefault(); byId("flashcard")?.classList.toggle("flipped"); }
+    if (e.code === "Space") { e.preventDefault(); setFlashcardFlipped(!byId("flashcard")?.classList.contains("flipped")); }
     else if (e.code === "ArrowRight") { e.preventDefault(); goToNextCard(); }
     else if (e.code === "ArrowLeft") { e.preventDefault(); goToPrevCard(); }
-    else if (e.key === "1") { rateCurrentCard("again"); }
-    else if (e.key === "2") { rateCurrentCard("hard"); }
-    else if (e.key === "3") { rateCurrentCard("good"); }
-    else if (e.key === "4") { rateCurrentCard("easy"); }
+    else if (byId("flashcard")?.classList.contains("flipped") && e.key === "1") { rateCurrentCard("again"); }
+    else if (byId("flashcard")?.classList.contains("flipped") && e.key === "2") { rateCurrentCard("hard"); }
+    else if (byId("flashcard")?.classList.contains("flipped") && e.key === "3") { rateCurrentCard("good"); }
+    else if (byId("flashcard")?.classList.contains("flipped") && e.key === "4") { rateCurrentCard("easy"); }
   });
 
   // =========================
@@ -1537,7 +1844,7 @@
     if (!el) return;
     el.textContent = msg;
     clearTimeout(showFooterStatus._t);
-    showFooterStatus._t = setTimeout(() => { el.textContent = "Ready to study."; }, 2500);
+    showFooterStatus._t = setTimeout(() => { el.textContent = ""; }, 2500);
   }
 
   // =========================
@@ -1558,12 +1865,22 @@
     const canvas = byId("living-page");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
+    if (!ctx) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let particles = [];
+    let kanaMarks = [];
     let hidden = document.hidden;
     let frame = 0;
     let lastFrame = 0;
+    let slowFrames = 0;
+    let focusMode = false;
+    let sceneDark = document.documentElement.getAttribute("data-theme") === "dark";
     const mouse = { x: -9999, y: -9999 };
+
+    function isFocusMode() {
+      return byId("tab-vocab")?.classList.contains("active") ||
+        (byId("tab-kana")?.classList.contains("active") && !byId("kana-quiz-view")?.classList.contains("hidden"));
+    }
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1572,24 +1889,58 @@
       canvas.style.width = `${innerWidth}px`;
       canvas.style.height = `${innerHeight}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = calmMode ? 0 : (innerWidth < 720 ? 8 : 14);
+      focusMode = Boolean(isFocusMode());
+      const baseCount = innerWidth < 720 ? 8 : 14;
+      const count = calmMode || reduced.matches ? 0 : (focusMode ? Math.ceil(baseCount / 2) : baseCount);
       particles = Array.from({ length: count }, (_, i) => ({
         x: Math.random() * innerWidth,
         y: Math.random() * innerHeight,
         vx: (Math.random() - .5) * .25,
-        vy: document.documentElement.getAttribute("data-theme") === "dark" ? -.25 - Math.random() * .35 : .15 + Math.random() * .35,
+        vy: sceneDark ? -.25 - Math.random() * .35 : .15 + Math.random() * .35,
         size: 4 + Math.random() * 5,
         spin: Math.random() * Math.PI * 2,
         char: ["あ","ア","か","カ"][i % 4]
+      }));
+      kanaMarks = ["あ","ア","か","カ"].map((char, i) => ({
+        char,
+        x: innerWidth * (.18 + i * .22),
+        y: innerHeight * (.2 + (i % 2) * .46),
+        phase: i * 1.7
       }));
     }
 
     function draw(now) {
       if (hidden || calmMode || reduced.matches) { frame = 0; return; }
       if (now - lastFrame < 16) { frame = requestAnimationFrame(draw); return; }
+      if (lastFrame && now - lastFrame > 34) {
+        slowFrames += 1;
+        if (slowFrames >= 8 && particles.length > 4) {
+          particles = particles.slice(0, Math.max(4, Math.floor(particles.length / 2)));
+          slowFrames = 0;
+        }
+      } else {
+        slowFrames = 0;
+      }
       lastFrame = now;
+      const nextFocusMode = Boolean(isFocusMode());
+      const nextSceneDark = document.documentElement.getAttribute("data-theme") === "dark";
+      if (nextFocusMode !== focusMode || nextSceneDark !== sceneDark) {
+        sceneDark = nextSceneDark;
+        resize();
+      }
       ctx.clearRect(0, 0, innerWidth, innerHeight);
-      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      const motionScale = focusMode ? .5 : 1;
+      ctx.save();
+      ctx.globalAlpha = .04;
+      ctx.fillStyle = sceneDark ? "#F4EFE6" : "#6F675B";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = '72px "Klee One", "Noto Sans JP", sans-serif';
+      kanaMarks.forEach((mark) => {
+        const drift = Math.sin(now / 8000 + mark.phase) * 10;
+        ctx.fillText(mark.char, mark.x, mark.y + drift);
+      });
+      ctx.restore();
       particles.forEach((p) => {
         const dx = p.x - mouse.x;
         const dy = p.y - mouse.y;
@@ -1599,24 +1950,26 @@
           p.vy += (dy / Math.max(dist, 1)) * .08;
         }
         p.vx *= .98;
-        p.vy = dark ? Math.max(-.7, p.vy) : Math.min(.7, p.vy);
-        p.x += p.vx + Math.sin(now / 1800 + p.spin) * .18;
-        p.y += p.vy;
-        p.spin += .008;
+        p.vy = sceneDark ? Math.min(-.15, p.vy) : Math.max(.15, p.vy);
+        p.x += (p.vx + Math.sin(now / 1800 + p.spin) * .18) * motionScale;
+        p.y += p.vy * motionScale;
+        p.spin += .008 * motionScale;
         if (p.y > innerHeight + 16) { p.y = -16; p.x = Math.random() * innerWidth; }
         if (p.y < -16) { p.y = innerHeight + 16; p.x = Math.random() * innerWidth; }
 
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(p.spin);
-        if (dark) {
-          ctx.globalAlpha = .55;
+        if (sceneDark) {
+          ctx.globalAlpha = .45 + (Math.sin(now / 700 + p.spin) + 1) * .25;
           ctx.fillStyle = "#F6C86B";
+          ctx.shadowColor = "#F6C86B";
+          ctx.shadowBlur = 10;
           ctx.beginPath();
-          ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
+          ctx.arc(0, 0, 2.8, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          ctx.globalAlpha = .7;
+          ctx.globalAlpha = .85;
           ctx.fillStyle = "#F2B8C6";
           ctx.beginPath();
           ctx.ellipse(0, 0, p.size * .5, p.size, 0, 0, Math.PI * 2);
@@ -1632,7 +1985,10 @@
     window.addEventListener("mouseleave", () => { mouse.x = -9999; mouse.y = -9999; });
     document.addEventListener("visibilitychange", () => {
       hidden = document.hidden;
-      if (!hidden && !frame) frame = requestAnimationFrame(draw);
+      if (!hidden && !frame) {
+        lastFrame = 0;
+        frame = requestAnimationFrame(draw);
+      }
     });
     calmToggle?.addEventListener("change", () => {
       if (calmMode) { cancelAnimationFrame(frame); frame = 0; ctx.clearRect(0, 0, canvas.width, canvas.height); }
@@ -1646,6 +2002,7 @@
   function init() {
     // restore UI
     setActiveTab("home");
+    normalizeStoredSrs();
     updateDirectionUI();
     updateCharCount();
 
@@ -1668,8 +2025,10 @@
     setKanaMode(state.kanaMode || "hiragana");
     syncAnswerModeUI();
     renderFlashcards();
+    renderWordOfDay();
     renderStats();
     renderSessionUI();
+    startDailyStudyTimer();
     initLivingPage();
     const homeDue = byId("home-due-copy");
     if (homeDue) homeDue.textContent = `${getTotalDueCount()} cards due today`;
