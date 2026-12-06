@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KanaBridge — Japanese Learning &amp; Translator</title>
-  <meta name="description" content="Translate English and Japanese, master kana, and build vocabulary with spaced-repetition flashcards." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>KanaBridge — Hiragana Course</title>
+  <meta name="description" content="Learn Hiragana with sourced content, stroke order, practice, and spaced review." />
   <meta name="theme-color" content="#FAF6EE" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
@@ -24,495 +24,325 @@
 
   <div class="app-shell">
     <header class="topbar">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">橋</span>
-        <div class="brand-text">
-          <h1>KanaBridge</h1>
-          <p class="subtitle">Translate · Learn · Remember</p>
-        </div>
-      </div>
+      <a class="brand" href="#path" aria-label="KanaBridge Path">
+        <span class="brand-mark" aria-hidden="true">K</span>
+        <span class="brand-text">
+          <span class="brand-title">KanaBridge</span>
+          <span class="subtitle">A Japanese course</span>
+        </span>
+      </a>
 
-      <nav class="nav-tabs" aria-label="Primary sections">
-        <button class="nav-tab active" data-tab="home">
-          <span class="tab-jp" lang="ja">今日</span>
-          <span class="tab-en">Today</span>
-        </button>
-        <button class="nav-tab" data-tab="translate">
-          <span class="tab-jp" lang="ja">翻訳</span>
-          <span class="tab-en">Translate</span>
-        </button>
-        <button class="nav-tab" data-tab="kana">
-          <span class="tab-jp" lang="ja">仮名</span>
-          <span class="tab-en">Kana</span>
-        </button>
-        <button class="nav-tab" data-tab="vocab">
-          <span class="tab-jp" lang="ja">学習</span>
-          <span class="tab-en">Cards</span>
-        </button>
+      <nav class="nav-tabs" aria-label="Course sections">
+        <button class="nav-tab active" type="button" data-screen-target="path" aria-current="page"><span class="tab-en">Path</span></button>
+        <button class="nav-tab" type="button" data-screen-target="review"><span class="tab-en">Review</span></button>
+        <button class="nav-tab" type="button" data-screen-target="progress"><span class="tab-en">Progress</span></button>
+        <button class="nav-tab" type="button" data-screen-target="credits"><span class="tab-en">Credits</span></button>
       </nav>
 
       <div class="topbar-actions">
-        <div class="streak-pill" title="Study streak">
-          <span class="streak-dot" aria-hidden="true"></span>
-          <span class="muted small">Streak</span>
-          <strong id="stat-streak">0</strong>
-        </div>
-        <button id="theme-toggle" class="icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode">
+        <a class="tool-link" href="https://translate.google.com/?sl=en&amp;tl=ja" target="_blank" rel="noreferrer">Translator ↗</a>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to dark theme" title="Toggle theme">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
-        </button>
-        <button id="settings-toggle" class="pill-btn" title="Settings" aria-label="Open settings">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-2.6V20a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L7.6 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 6.4 14h-.2v-2.6h.2A1.7 1.7 0 0 0 8 10.4a1.7 1.7 0 0 0-.3-1.9L7.6 8l1.8-1.8.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 12.4 5v-.2H15V5a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2V14H21a1.7 1.7 0 0 0-1.6 1z"/></svg>
-          <span class="btn-label">Settings</span>
         </button>
       </div>
     </header>
 
-    <aside id="settings-drawer" class="settings-drawer hidden" aria-label="Settings">
-      <div class="settings-inner card">
-        <div class="settings-copy">
-          <p class="eyebrow">Settings</p>
-          <h3>Translation Engine</h3>
-          <p class="muted">Works out of the box with the built-in phrasebook and free translation APIs. Add a Gemini API key (stored only in this browser) for richer phrasing and grammar notes.</p>
-          <p class="muted small backend-note">Backend-ready: translation calls are isolated in the app so a server/proxy can be added later at deploy time.</p>
-        </div>
-        <div class="settings-controls">
-          <label class="field-label" for="gemini-key-input">Gemini API key (optional)</label>
-          <input id="gemini-key-input" type="password" placeholder="AIza..." autocomplete="off" />
-          <div class="settings-actions">
-            <button id="save-key-btn" class="primary-btn">Save key</button>
-            <button id="clear-key-btn" class="ghost-btn">Clear</button>
+    <main class="main-content" id="main-content">
+      <section id="screen-path" class="tab-panel active" aria-labelledby="path-title">
+        <div class="path-hero card">
+          <div class="path-hero-copy">
+            <p class="eyebrow">YOUR COURSE PATH</p>
+            <h1 id="path-title">Hiragana</h1>
+            <p class="muted">Meet each character, trace it, then check what you remember.</p>
+            <button id="continue-btn" class="primary-btn" type="button">Continue</button>
           </div>
-          <span id="engine-status" class="engine-badge">Active: Built-in + MyMemory</span>
+          <div class="path-hero-kana jp-text" id="path-kana" lang="ja" aria-hidden="true"></div>
+          <div class="path-stats">
+            <div class="path-stat">
+              <span class="stat-label">Due reviews</span>
+              <strong class="stat-value" id="path-due-count">0</strong>
+            </div>
+            <div class="path-stat">
+              <span class="stat-label">New today</span>
+              <strong class="path-stat-count"><span id="path-new-count">0</span> / <span id="path-new-limit">10</span></strong>
+            </div>
+            <div class="path-progress">
+              <div class="path-progress-copy">
+                <span class="stat-label">Items learning or known</span>
+                <strong id="path-progress-label">0 of 75</strong>
+              </div>
+              <div class="progress-track" id="path-progressbar" role="progressbar" aria-label="Hiragana item progress" aria-valuemin="0" aria-valuemax="75" aria-valuenow="0">
+                <span id="path-progress-fill"></span>
+              </div>
+            </div>
+          </div>
+        </div>
 
-          <div class="settings-divider"></div>
-          <label class="toggle-row" for="calm-mode-toggle">
+        <section class="path-settings card" aria-labelledby="settings-title">
+          <div>
+            <p class="eyebrow">DAILY PRACTICE</p>
+            <h2 id="settings-title">Set a kind pace</h2>
+          </div>
+          <label class="inline-field daily-limit-field" for="daily-limit">
+            <span>New items per day</span>
+            <select id="daily-limit" class="select-input">
+              <option value="5">5 items</option>
+              <option value="10">10 items</option>
+              <option value="20">20 items</option>
+            </select>
+          </label>
+          <label class="toggle-row compact-toggle" for="practice-anyway-toggle">
+            <span>
+              <span class="field-label">Practice anyway</span>
+              <span class="muted small">Allow new Meets beyond today's limit</span>
+            </span>
+            <input id="practice-anyway-toggle" type="checkbox" role="switch" />
+          </label>
+          <label class="toggle-row compact-toggle" for="calm-mode-toggle">
             <span>
               <span class="field-label">Calm mode</span>
-              <span class="muted small">Turn off background animation</span>
+              <span class="muted small">Pause the moving background</span>
             </span>
-            <input id="calm-mode-toggle" type="checkbox" role="switch" aria-label="Calm mode" />
+            <input id="calm-mode-toggle" type="checkbox" role="switch" />
           </label>
+        </section>
 
-          <div class="settings-divider"></div>
-          <p class="field-label">Backup &amp; data</p>
-          <div class="settings-actions">
-            <button id="export-data-btn" class="secondary-btn" type="button">Export progress</button>
-            <button id="import-data-btn" class="ghost-btn" type="button">Import</button>
-            <input id="import-data-input" type="file" accept="application/json" class="hidden" />
-          </div>
-          <p class="muted small">Export includes saved phrases, SRS progress, stats, and settings.</p>
-        </div>
-        <section class="danger-zone" aria-labelledby="danger-zone-title">
-          <div>
-            <p class="eyebrow">Danger zone</p>
-            <h3 id="danger-zone-title">Reset learning progress</h3>
-            <p class="muted small">Clear spaced-repetition schedules, study stats, kana mastery, and study time. Saved phrases and translation history stay.</p>
-          </div>
-          <button id="reset-progress-btn" class="ghost-btn danger-text" type="button">Reset progress</button>
-        </section>
-      </div>
-    </aside>
-
-    <main class="main-content">
-      <section id="tab-home" class="tab-panel active">
-      <div class="hero-banner card">
-        <div class="hero-copy">
-          <p class="eyebrow">Today</p>
-          <h2 class="hero-title">こんにちは</h2>
-          <p class="muted">A little practice, every day. Pick up where you left off.</p>
-          <button class="primary-btn" id="continue-btn" type="button">
-            Continue
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </button>
-        </div>
-        <div class="hero-stats" aria-label="Study progress summary">
-          <div class="stat-card">
-            <span class="stat-value" id="stat-due">0</span>
-            <span class="stat-label">Due today</span>
-          </div>
-          <div class="stat-card kana-progress-card">
-            <div class="kana-progress-copy">
-              <span class="stat-label">Kana progress</span>
-              <strong id="stat-kana-progress">0 of 46 kana</strong>
-            </div>
-            <div class="progress-track" role="progressbar" aria-label="Kana learned" aria-valuemin="0" aria-valuemax="46" aria-valuenow="0" id="stat-kana-progressbar">
-              <span id="stat-kana-progress-fill"></span>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="home-grid">
-        <button class="home-card card" type="button" data-open-tab="translate">
-          <span class="home-card-jp" lang="ja">翻訳</span>
-          <span><strong>Translate</strong><small>English and Japanese</small></span>
-        </button>
-        <button class="home-card card" type="button" data-open-tab="kana">
-          <span class="home-card-jp" lang="ja">仮名</span>
-          <span><strong>Practice kana</strong><small>Read and write</small></span>
-        </button>
-        <button class="home-card card" type="button" data-open-tab="vocab">
-          <span class="home-card-jp" lang="ja">単語</span>
-          <span><strong>Review cards</strong><small id="home-due-copy">No cards due</small></span>
-        </button>
-      </div>
-      <div class="home-dashboard">
-        <section class="daily-goal-card card" aria-labelledby="daily-goal-title">
-          <div class="goal-ring" aria-hidden="true">
-            <svg viewBox="0 0 80 80">
-              <circle class="goal-ring-track" cx="40" cy="40" r="32"></circle>
-              <circle class="goal-ring-fill" id="daily-goal-ring" cx="40" cy="40" r="32"></circle>
-            </svg>
-            <div class="goal-ring-label">
-              <strong id="daily-goal-minutes">0</strong>
-              <span>min</span>
-            </div>
-          </div>
-          <div class="goal-copy">
-            <p class="eyebrow">Daily goal</p>
-            <h3 id="daily-goal-title">A little time adds up</h3>
-            <p class="muted small"><span id="daily-goal-progress">0 of 10 min</span> today</p>
-            <div class="goal-options" role="group" aria-label="Choose daily study goal">
-              <button type="button" class="goal-option" data-goal-minutes="5" aria-pressed="false">5 min</button>
-              <button type="button" class="goal-option" data-goal-minutes="10" aria-pressed="true">10 min</button>
-              <button type="button" class="goal-option" data-goal-minutes="20" aria-pressed="false">20 min</button>
-            </div>
-          </div>
-        </section>
-        <section class="word-card card" aria-labelledby="word-day-heading">
-          <div class="word-card-heading">
+        <section class="unit-map card" aria-labelledby="unit-map-title">
+          <div class="section-heading">
             <div>
-              <p class="eyebrow">Word of the day</p>
-              <h3 id="word-day-heading">A useful phrase, every day</h3>
+              <p class="eyebrow">UNIT 1</p>
+              <h2 id="unit-map-title">Hiragana lessons</h2>
+              <p class="muted">Pass each five-question Test with at least four correct.</p>
             </div>
-            <button id="word-day-audio" class="audio-btn" type="button" aria-label="Listen to word of the day">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-            </button>
+            <button id="test-out-btn" class="secondary-btn" type="button">Test out</button>
           </div>
-          <p class="word-day-jp jp-text" id="word-day-jp" lang="ja"></p>
-          <p class="word-day-reading" id="word-day-reading"></p>
-          <p class="word-day-meaning" id="word-day-meaning"></p>
-          <p class="muted small word-day-note" id="word-day-note"></p>
+          <div id="lesson-map" class="lesson-map"></div>
         </section>
-        <section class="streak-week-card card" aria-labelledby="streak-week-title">
-          <div class="streak-week-heading">
-            <div>
-              <p class="eyebrow">Your week</p>
-              <h3 id="streak-week-title">Small steps count</h3>
-            </div>
-            <p class="streak-week-total"><strong id="home-streak-count">0</strong> <span>day streak</span></p>
-          </div>
-          <div class="streak-days" id="streak-days" aria-label="Study activity over the last seven days"></div>
-        </section>
-      </div>
+        <p id="path-status" class="status-message" role="status" aria-live="polite"></p>
       </section>
 
-      <!-- ==================== TRANSLATOR TAB ==================== -->
-      <section id="tab-translate" class="tab-panel">
-        <div class="panel-header">
+      <section id="screen-lesson" class="tab-panel" aria-labelledby="lesson-title">
+        <div class="lesson-heading">
+          <button class="text-btn" type="button" data-screen-target="path">← Path</button>
           <div>
-            <p class="eyebrow">Translator</p>
-            <h2>Smart Japanese Translator</h2>
-            <p class="muted">Translate between English and Japanese, hear pronunciation, and save phrases to study later.</p>
+            <p class="eyebrow" id="lesson-unit-label">HIRAGANA</p>
+            <h1 id="lesson-title">Lesson</h1>
           </div>
-          <div class="direction-bar">
-            <span id="src-lang-label" class="lang-pill">English</span>
-            <button id="swap-lang-btn" class="icon-btn swap-btn" title="Swap languages" aria-label="Swap languages">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16l-4-4 4-4"/><path d="M3 12h18"/><path d="M17 8l4 4-4 4"/></svg>
-            </button>
-            <span id="tgt-lang-label" class="lang-pill accent">日本語 (Japanese)</span>
+          <div class="lesson-position" id="lesson-position"></div>
+        </div>
+        <div class="lesson-progress-card card">
+          <div class="lesson-progress-meta">
+            <span id="lesson-phase-label">Meet</span>
+            <span id="lesson-step-count"></span>
+          </div>
+          <div class="progress-track" id="lesson-progressbar" role="progressbar" aria-label="Lesson steps" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+            <span id="lesson-progress-fill"></span>
           </div>
         </div>
 
-        <div class="translator-grid">
-          <div class="card io-card">
-            <div class="card-top">
-              <span class="card-label" id="input-label">Type English</span>
-              <div class="card-actions">
-                <button id="clear-input-btn" class="text-btn" type="button">Clear</button>
-              </div>
-            </div>
-            <textarea id="translate-input" rows="6" maxlength="500" placeholder="Try: &quot;Excuse me, where is the train station?&quot; or &quot;I am learning Japanese.&quot;"></textarea>
-            <div class="quick-phrases">
-              <span class="muted small quick-label">Try:</span>
-              <button class="chip" data-phrase="Hello, nice to meet you">Hello, nice to meet you</button>
-              <button class="chip" data-phrase="How much is this?">How much is this?</button>
-              <button class="chip" data-phrase="Where is the train station?">Where is the train station?</button>
-              <button class="chip" data-phrase="Thank you very much">Thank you very much</button>
-              <button class="chip" data-phrase="I am learning Japanese">I am learning Japanese</button>
-            </div>
-            <div class="io-footer">
-              <span id="char-count" class="muted small">0 / 500</span>
-              <button id="translate-btn" class="primary-btn" type="button">
-                <span class="btn-text">Translate</span>
-                <span class="btn-arrow" aria-hidden="true">→</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="card io-card output-card">
-            <div class="card-top">
-              <span class="card-label" id="output-label">Japanese Translation</span>
-              <div class="card-actions">
-                <button id="speak-btn" class="pill-btn small-btn" type="button" title="Listen">Listen</button>
-                <button id="speak-slow-btn" class="pill-btn small-btn" type="button" title="Listen slowly">Slow</button>
-                <button id="copy-btn" class="text-btn" type="button">Copy</button>
-              </div>
-            </div>
-
-            <div id="translate-output" class="output-main jp-text" aria-live="polite"><span class="placeholder-text">Translation will appear here...</span></div>
-
-            <div id="romaji-output" class="romaji-line hidden"></div>
-            <div id="meaning-output" class="meaning-line hidden"></div>
-            <div id="notes-output" class="notes-box hidden"></div>
-
-            <div class="io-footer">
-              <span id="translation-source" class="muted small">Ready</span>
-              <button id="save-phrase-btn" class="secondary-btn" type="button" disabled>+ Save to Flashcards</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card history-card">
-          <div class="card-top">
-            <div>
-              <h3>Recent Translations</h3>
-              <p class="muted small">Click an item to load it back.</p>
-            </div>
-            <button id="clear-history-btn" class="text-btn" type="button">Clear history</button>
-          </div>
-          <div id="history-list" class="history-list">
-            <p class="muted small">Your recent translations will appear here.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== KANA TAB ==================== -->
-      <section id="tab-kana" class="tab-panel">
-        <div class="panel-header">
-          <div>
-            <p class="eyebrow">Kana Lab</p>
-            <h2>Hiragana &amp; Katakana</h2>
-            <p class="muted">Click a character to hear it and see a memory tip. Switch to quiz to test yourself.</p>
-          </div>
-          <div class="kana-controls">
-            <div id="kana-mode-control" class="segmented-control kana-mode-control" role="group" aria-label="Kana mode">
-              <button class="seg-btn kana-mode-btn active" data-kana-mode="hiragana" type="button">
-                <span class="tab-jp" lang="ja">平仮名</span><span class="tab-en">Hiragana</span>
-              </button>
-              <button class="seg-btn kana-mode-btn" data-kana-mode="katakana" type="button">
-                <span class="tab-jp" lang="ja">片仮名</span><span class="tab-en">Katakana</span>
-              </button>
-              <button class="seg-btn kana-mode-btn" data-kana-mode="quiz" type="button">
-                <span class="tab-jp" lang="ja">試験</span><span class="tab-en">Quiz</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div id="kana-chart-view" class="kana-layout">
-          <div class="card kana-grid-card">
-            <div class="kana-mastery">
-              <span id="kana-learned-count" class="kana-mastery-count">0 of 46 learned</span>
-              <div id="kana-chart-progressbar" class="progress-track" role="progressbar" aria-label="Kana learned" aria-valuemin="0" aria-valuemax="46" aria-valuenow="0">
-                <span id="kana-chart-progress-fill"></span>
-              </div>
-            </div>
-            <div class="card-top">
-              <h3 id="kana-grid-title">Hiragana chart</h3>
-              <span class="muted small">46 basic characters</span>
-            </div>
-            <div id="kana-grid" class="kana-grid" aria-label="Kana chart"></div>
-          </div>
-
-          <aside class="card kana-detail-card" id="kana-detail">
-            <p class="eyebrow">Selected character</p>
-            <div class="detail-char jp-text" id="detail-char" lang="ja">あ</div>
-            <div class="detail-romaji" id="detail-romaji">a</div>
-            <button id="detail-speak-btn" class="primary-btn full-width" type="button">Pronounce</button>
-            <div class="detail-meta">
-              <div class="meta-row">
-                <span class="muted small">Memory tip</span>
-                <p id="detail-tip">Looks like an "a" with a loop — "a" as in "ah!"</p>
-              </div>
-              <div class="meta-row">
-                <span class="muted small">Example word</span>
-                <p id="detail-example" class="jp-text" lang="ja">あさ (asa) — morning</p>
-              </div>
-            </div>
-          </aside>
-        </div>
-
-        <div id="kana-quiz-view" class="card quiz-card hidden">
-          <div class="quiz-top">
-            <div>
-              <p class="eyebrow">Kana quiz</p>
-              <h3 id="quiz-title">Identify the sound</h3>
-              <p class="muted small" id="quiz-subtitle">Pick the correct romaji for this character.</p>
-            </div>
-            <div class="quiz-stats">
-              <span class="stat-pill">Streak <strong id="quiz-streak">0</strong></span>
-              <span class="stat-pill">Score <strong id="quiz-score">0</strong>/<span id="quiz-total">0</span></span>
-            </div>
-          </div>
-
-          <div class="quiz-settings">
-            <label class="inline-field">
-              <span class="muted small">Quiz type</span>
-              <select id="kana-quiz-type" class="select-input">
-                <option value="kana-to-romaji">Kana → Romaji</option>
-                <option value="romaji-to-kana">Romaji → Kana</option>
-              </select>
-            </label>
-            <label class="inline-field">
-              <span class="muted small">Script</span>
-              <select id="kana-script-select" class="select-input">
-                <option value="both">Both</option>
-                <option value="hiragana">Hiragana</option>
-                <option value="katakana">Katakana</option>
-              </select>
-            </label>
-          </div>
-
-          <div class="quiz-body">
-            <div id="quiz-prompt" class="quiz-prompt jp-text" lang="ja">あ</div>
-            <div id="quiz-options" class="quiz-options" aria-label="Quiz options"></div>
-            <p id="quiz-feedback" class="quiz-feedback" aria-live="polite"></p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== STUDY TAB ==================== -->
-      <section id="tab-vocab" class="tab-panel">
-        <div class="panel-header">
-          <div>
-            <p class="eyebrow">Study</p>
-            <h2>Flashcards &amp; Spaced Repetition</h2>
-            <p class="muted">Review cards, rate how well you knew them, and let SRS bring them back at the right time.</p>
-          </div>
-          <div class="study-controls">
-            <label class="inline-field">
-              <span class="muted small">Deck</span>
-              <select id="deck-select" class="select-input">
-                <option value="greetings">Greetings &amp; Essentials</option>
-                <option value="travel">Travel &amp; Directions</option>
-                <option value="food">Food &amp; Dining</option>
-                <option value="numbers">Numbers &amp; Time</option>
-                <option value="daily">Daily Life</option>
-                <option value="verbs">Common Verbs</option>
-                <option value="saved">My Saved Phrases</option>
-              </select>
-            </label>
-            <label class="inline-field">
-              <span class="muted small">Mode</span>
-              <select id="study-mode-select" class="select-input">
-                <option value="due">Due today</option>
-                <option value="all">All cards</option>
-              </select>
-            </label>
-            <label class="inline-field">
-              <span class="muted small">Answer</span>
-              <select id="answer-mode-select" class="select-input">
-                <option value="self-rate">Self-rate</option>
-                <option value="type">Type answer</option>
-              </select>
-            </label>
-          </div>
-        </div>
-
-        <div class="study-layout">
-          <div class="flashcard-stage card" id="flashcard-stage">
-            <div class="stage-top">
-              <div>
-                <span class="muted small">Progress</span>
-                <div class="deck-counter" id="deck-counter">Card 1 of 10</div>
-              </div>
-              <div class="stage-meta">
-                <span class="meta-pill" id="due-pill">0 due</span>
-                <span class="meta-pill subtle" id="mastered-pill">0 mastered</span>
-              </div>
-            </div>
-
-            <div class="progress-bar-wrap" aria-hidden="true">
-              <div id="deck-progress-bar" class="progress-bar-fill"></div>
-            </div>
-
-            <div class="session-actions" aria-label="Review session">
-              <span id="session-status" class="session-status muted small hidden"></span>
-              <button id="start-session-btn" class="primary-btn start-session-btn" type="button">Start review (10)</button>
-              <button id="end-session-btn" class="ghost-btn hidden" type="button">End session</button>
-            </div>
-            <div id="session-summary" class="session-summary hidden" aria-live="polite"></div>
-
-            <div id="flashcard" class="flashcard" tabindex="0" role="button" aria-label="Flip flashcard">
-              <div class="flashcard-inner">
-                <div class="flashcard-face flashcard-front">
-                  <span class="card-badge" id="fc-category">Greetings</span>
-                  <div class="fc-jp jp-text" id="fc-jp" lang="ja">こんにちは</div>
-                  <div class="fc-romaji" id="fc-romaji">konnichiwa</div>
-                  <span class="muted small flip-hint">Click or press Space to reveal</span>
+        <article class="lesson-card card" id="lesson-card">
+          <div id="meet-step" class="phase-panel">
+            <div id="meet-learning-content">
+            <div class="meet-layout">
+              <div class="meet-character">
+                <p class="eyebrow">MEET THE KANA</p>
+                <div id="meet-kana" class="lesson-kana jp-text" lang="ja"></div>
+                <p id="meet-romaji" class="lesson-romaji"></p>
+                <p id="meet-small-use" class="muted hidden"></p>
+                <button id="meet-listen" class="audio-btn" type="button" aria-label="Listen to Japanese pronunciation">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+                </button>
+                <p id="audio-status" class="audio-status muted small" role="status" aria-live="polite"></p>
+                <div id="meet-word" class="meet-word hidden">
+                  <span class="field-label">A real word</span>
+                  <strong id="meet-word-reading" class="jp-text" lang="ja"></strong>
+                  <span id="meet-word-gloss" class="muted"></span>
+                  <span class="source-credit"><a href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noreferrer">JMdict / EDRDG</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></span>
                 </div>
-                <div class="flashcard-face flashcard-back">
-                  <span class="card-badge">Meaning</span>
-                  <div class="fc-en" id="fc-en">Hello / Good afternoon</div>
-                  <div class="fc-note muted" id="fc-note">Standard daytime greeting used with anyone.</div>
-                  <div class="srs-hint muted small">How well did you know this?</div>
+                <div id="pattern-card" class="pattern-card hidden">
+                  <p class="field-label">A small-kana pattern</p>
+                  <p id="pattern-instruction"></p>
+                  <div id="pattern-examples" class="pattern-examples" lang="ja"></div>
                 </div>
               </div>
-            </div>
-
-            <div id="answer-panel" class="answer-panel hidden" aria-label="Type your answer">
-              <label class="field-label" for="answer-input">Your answer (English meaning or romaji)</label>
-              <div class="answer-row">
-                <input id="answer-input" class="answer-input" type="text" placeholder="Type answer, then press Enter..." autocomplete="off" />
-                <button id="check-answer-btn" class="primary-btn" type="button">Check</button>
+              <div class="stroke-card">
+                <div class="stroke-heading">
+                  <div>
+                    <p class="eyebrow">STROKE ORDER</p>
+                    <p class="muted small">KanjiVG animation</p>
+                  </div>
+                  <button id="stroke-replay" class="secondary-btn" type="button">Replay</button>
+                </div>
+                <object id="stroke-object" class="stroke-object" type="image/svg+xml" aria-label="Animated kana stroke order"></object>
+                <p class="stroke-credit muted small">Artwork: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noreferrer">KanjiVG</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a></p>
+                <p id="stroke-status" class="status-message" role="status" aria-live="polite"></p>
               </div>
-              <p id="answer-feedback" class="answer-feedback muted small" aria-live="polite"></p>
             </div>
-
-            <div id="srs-panel" class="srs-panel" aria-label="Spaced repetition rating">
-              <button class="srs-btn again" data-srs-rating="again" type="button"><span class="srs-btn-label">Again</span><span class="srs-btn-sub">10 minutes</span></button>
-              <button class="srs-btn hard" data-srs-rating="hard" type="button"><span class="srs-btn-label">Hard</span><span class="srs-btn-sub">1 day</span></button>
-              <button class="srs-btn good" data-srs-rating="good" type="button"><span class="srs-btn-label">Good</span><span class="srs-btn-sub">3 days</span></button>
-              <button class="srs-btn easy" data-srs-rating="easy" type="button"><span class="srs-btn-label">Easy</span><span class="srs-btn-sub">7 days</span></button>
             </div>
-
-            <div class="fc-controls">
-              <button id="fc-flip-btn" class="primary-btn fc-flip-btn" type="button">Flip card</button>
-              <div class="fc-nav-controls">
-                <button id="fc-prev-btn" class="secondary-btn" type="button">← Previous</button>
-                <button id="fc-speak-btn" class="secondary-btn" type="button">Listen</button>
-                <button id="fc-next-btn" class="secondary-btn" type="button">Next →</button>
+            <div class="phase-actions">
+              <button id="meet-next" class="primary-btn" type="button">Next</button>
+              <div id="meet-cap-gate" class="inline-notice hidden" role="status">
+                <p>Today's new-item limit is reached. You can resume tomorrow, or turn on Practice anyway.</p>
+                <button id="practice-anyway-once" class="secondary-btn" type="button">Practice anyway</button>
               </div>
-              <details class="fc-more-menu">
-                <summary class="ghost-btn" aria-label="More review actions">More</summary>
-                <button id="fc-shuffle-btn" class="ghost-btn" type="button">Shuffle deck</button>
-              </details>
             </div>
-            <p id="srs-feedback" class="srs-feedback muted small" aria-live="polite">Tip: flip the card, then rate it to schedule your next review.</p>
           </div>
 
-          <div class="card vocab-list-card">
-            <div class="card-top vocab-list-top">
-              <div>
-                <h3>Cards in this deck</h3>
-                <p class="muted small">Click a row to open it. Due cards are highlighted.</p>
-              </div>
-              <div class="vocab-tools">
-                <input id="vocab-search" class="search-input" type="search" placeholder="Search cards..." aria-label="Search cards in deck" />
+          <div id="practice-step" class="phase-panel hidden">
+            <p class="eyebrow">PRACTICE</p>
+            <h2>Trace the character</h2>
+            <div class="trace-target jp-text" id="trace-target" lang="ja"></div>
+            <canvas id="trace-canvas" width="600" height="360" aria-label="Draw the kana with your finger or pointer"></canvas>
+            <p class="muted small">Trace it with a finger, stylus, or mouse. This is a self-check, not handwriting recognition.</p>
+            <p id="trace-status" class="status-message" role="status" aria-live="polite">Draw the character, then check your trace.</p>
+            <div class="trace-actions">
+              <button id="trace-clear" class="secondary-btn" type="button">Clear trace</button>
+              <button id="trace-finish" class="primary-btn" type="button">Finish tracing</button>
+            </div>
+            <div id="trace-self-check" class="trace-self-check hidden">
+              <p>How did that feel?</p>
+              <div class="trace-actions">
+                <button id="trace-again" class="secondary-btn" type="button">Try again</button>
+                <button id="trace-continue" class="primary-btn" type="button">Looks close enough</button>
               </div>
             </div>
-            <div id="vocab-table" class="vocab-table"></div>
           </div>
+
+          <div id="test-step" class="phase-panel hidden">
+            <p class="eyebrow" id="test-eyebrow">SCORED TEST</p>
+            <h2 id="test-instruction">Choose the Hepburn reading</h2>
+            <div class="test-prompt">
+              <div id="test-kana" class="test-kana jp-text" lang="ja"></div>
+              <button id="test-listen" class="audio-btn" type="button" aria-label="Listen to prompt">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+              </button>
+            </div>
+            <div id="test-options" class="test-options" role="group" aria-label="Answer choices"></div>
+            <p id="test-audio-status" class="audio-status muted small" role="status" aria-live="polite"></p>
+            <p id="test-feedback" class="test-feedback" aria-live="polite"></p>
+            <div class="phase-actions">
+              <button id="test-next" class="primary-btn hidden" type="button">Next</button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="screen-result" class="tab-panel" aria-labelledby="result-title">
+        <article class="result-card card">
+          <p class="eyebrow" id="result-eyebrow">LESSON RESULT</p>
+          <h1 id="result-title">Result</h1>
+          <p id="result-score" class="result-score"></p>
+          <div id="result-stamp" class="hanko-stamp hidden" aria-label="Passed">PASSED</div>
+          <p id="result-message"></p>
+          <div class="missed-section">
+            <h2>Review these kana</h2>
+            <div id="missed-kana" class="missed-kana"></div>
+          </div>
+          <div class="result-actions">
+            <button id="result-retry" class="primary-btn" type="button">Retry</button>
+            <button id="result-path" class="secondary-btn" type="button">Back to Path</button>
+          </div>
+        </article>
+      </section>
+
+      <section id="screen-review" class="tab-panel" aria-labelledby="review-title">
+        <div class="page-heading">
+          <p class="eyebrow">SPACED REVIEW</p>
+          <h1 id="review-title">Review</h1>
+          <p class="muted">Bring Learning and Known items back when they are due.</p>
         </div>
+        <article class="review-card card">
+          <div class="review-overview">
+            <div>
+              <p class="stat-label">Due now</p>
+              <strong class="stat-value" id="review-due-count">0</strong>
+            </div>
+            <button id="review-start" class="primary-btn" type="button">Start review</button>
+          </div>
+          <p id="review-new-allowance" class="muted small"></p>
+          <div id="review-empty" class="empty-state">
+            <p>No kana are due right now.</p>
+          </div>
+          <div id="review-active" class="review-active hidden">
+            <div class="review-item-meta">
+              <span id="review-index"></span>
+              <span id="review-state" class="meta-pill"></span>
+            </div>
+            <div id="review-kana" class="review-kana jp-text" lang="ja"></div>
+            <button id="review-reveal" class="secondary-btn" type="button">Reveal reading</button>
+            <div id="review-answer" class="review-answer hidden">
+              <p id="review-reading" class="lesson-romaji"></p>
+              <p id="review-next-time" class="muted small"></p>
+              <div class="review-ratings" role="group" aria-label="Rate this review">
+                <button class="srs-btn again" data-review-rating="again" type="button"><span class="srs-btn-label">Again</span><span class="srs-btn-sub">10 minutes</span></button>
+                <button class="srs-btn hard" data-review-rating="hard" type="button"><span class="srs-btn-label">Hard</span><span class="srs-btn-sub">1 day</span></button>
+                <button class="srs-btn good" data-review-rating="good" type="button"><span class="srs-btn-label">Good</span><span class="srs-btn-sub">3 days</span></button>
+                <button class="srs-btn easy" data-review-rating="easy" type="button"><span class="srs-btn-label">Easy</span><span class="srs-btn-sub">7 days</span></button>
+              </div>
+            </div>
+          </div>
+          <p id="review-feedback" class="status-message" role="status" aria-live="polite"></p>
+        </article>
+      </section>
+
+      <section id="screen-progress" class="tab-panel" aria-labelledby="progress-title">
+        <div class="page-heading">
+          <p class="eyebrow">YOUR LEARNING</p>
+          <h1 id="progress-title">Progress</h1>
+          <p class="muted">Every count is based on your saved Hiragana item states.</p>
+        </div>
+        <div id="progress-summary" class="progress-summary"></div>
+        <section class="card progress-detail study-day-card" aria-labelledby="study-days-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">STUDY DAYS</p>
+              <h2 id="study-days-title">Weekly rhythm</h2>
+            </div>
+          </div>
+          <div class="study-stats">
+            <div><strong id="study-day-total">0</strong><span>total study days</span></div>
+            <div><strong id="study-day-streak">0</strong><span>current streak</span></div>
+          </div>
+          <div id="study-week" class="study-week" role="list" aria-label="Study activity over the last seven days"></div>
+        </section>
+        <section class="card progress-detail" aria-labelledby="item-states-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">ITEM STATES</p>
+              <h2 id="item-states-title">Hiragana items</h2>
+            </div>
+          </div>
+          <div id="progress-items" class="progress-items"></div>
+        </section>
+        <section class="card progress-detail" aria-labelledby="lesson-history-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">LESSON PATH</p>
+              <h2 id="lesson-history-title">Passed lessons</h2>
+            </div>
+          </div>
+          <p id="progress-testout-status" class="status-message" role="status"></p>
+          <div id="progress-lessons" class="progress-lessons"></div>
+        </section>
+      </section>
+
+      <section id="screen-credits" class="tab-panel" aria-labelledby="credits-title">
+        <div class="page-heading">
+          <p class="eyebrow">SOURCES &amp; LICENSES</p>
+          <h1 id="credits-title">Credits</h1>
+          <p class="muted">Course text and stroke artwork retain their source attribution and license.</p>
+        </div>
+        <div id="credits-source-list" class="credits-list"></div>
+        <a class="notice-link" href="./data/NOTICE.md" target="_blank" rel="noreferrer">Open the complete data license notice</a>
       </section>
     </main>
 
     <footer class="app-footer">
-      <p class="muted small">KanaBridge — built for daily practice. <span id="footer-status" aria-live="polite"></span></p>
+      <p class="muted small">KanaBridge · Phase 1: Hiragana · <a href="./data/NOTICE.md">Content notices</a></p>
+      <p id="app-status" class="muted small" role="status" aria-live="polite"></p>
     </footer>
   </div>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

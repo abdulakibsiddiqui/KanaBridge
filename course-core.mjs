@@ -13,8 +13,10 @@ export function createProgress() {
     items: {},
     passedLessons: {},
     passedUnits: {},
+    unitTestOutAttempts: {},
     lessonAttempts: {},
     dailyMeetStarts: {},
+    studyDays: [],
     lessonSession: null,
     settings: { dailyNewLimit: 10, practiceAnyway: false, calmMode: false }
   };
@@ -25,6 +27,15 @@ export function localDayKey(date = new Date()) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+}
+
+export function recordStudyDay(progress, now = Date.now()) {
+  const day = localDayKey(new Date(now));
+  if (!Array.isArray(progress.studyDays)) progress.studyDays = [];
+  if (progress.studyDays.includes(day)) return false;
+  progress.studyDays.push(day);
+  progress.studyDays.sort();
+  return true;
 }
 
 export function getMeetStartCount(progress, date = new Date()) {
@@ -69,6 +80,7 @@ export function gradeLessonTest(progress, lesson, answers, now = Date.now()) {
     attempt.lastPassedAt = now;
     for (const itemId of lesson.newItems) {
       if (answers[itemId] !== true) continue;
+      if (progress.items[itemId] && progress.items[itemId].state !== "new") continue;
       progress.items[itemId] = {
         state: "learning",
         nextReviewAt: now + NEW_CARD_INTERVALS.good,
@@ -91,11 +103,20 @@ export function gradeUnitTestOut(progress, unit, answers, now = Date.now()) {
   const itemIds = unit.lessons.flatMap((lesson) => lesson.newItems);
   const correct = itemIds.filter((itemId) => answers[itemId] === true).length;
   const passed = itemIds.length > 0 && correct / itemIds.length >= (unit.testOut.passPercent / 100);
+  const attempt = progress.unitTestOutAttempts[unit.id] ?? { count: 0 };
+  attempt.count += 1;
+  attempt.lastScore = correct;
+  attempt.total = itemIds.length;
+  attempt.lastAttemptAt = now;
+  attempt.lastPassed = passed;
+  if (passed) attempt.lastPassedAt = now;
+  progress.unitTestOutAttempts[unit.id] = attempt;
 
   if (passed) {
     progress.passedUnits[unit.id] = true;
     for (const itemId of itemIds) {
       if (answers[itemId] !== true) continue;
+      if (progress.items[itemId] && progress.items[itemId].state !== "new") continue;
       progress.items[itemId] = {
         state: "learning",
         nextReviewAt: now + NEW_CARD_INTERVALS.good,

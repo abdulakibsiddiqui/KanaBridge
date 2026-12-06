@@ -8,6 +8,7 @@ import {
   getMeetStartCount,
   gradeLessonTest,
   gradeUnitTestOut,
+  recordStudyDay,
   startMeet
 } from "../course-core.mjs";
 
@@ -21,6 +22,18 @@ test("daily new-item cap is recorded at Meet start and counts an ID once per day
   assert.equal(getMeetStartCount(progress, day), 1);
   assert.equal(startMeet(progress, "kana:b", 1, true, day).started, true);
   assert.equal(getMeetStartCount(progress, day), 2);
+});
+
+test("study days are stored once per local day", () => {
+  const progress = createProgress();
+  const first = new Date(2026, 11, 7, 9).getTime();
+  const sameDay = new Date(2026, 11, 7, 20).getTime();
+  const nextDay = new Date(2026, 11, 8, 8).getTime();
+
+  assert.equal(recordStudyDay(progress, first), true);
+  assert.equal(recordStudyDay(progress, sameDay), false);
+  assert.equal(recordStudyDay(progress, nextDay), true);
+  assert.deepEqual(progress.studyDays, ["2026-12-07", "2026-12-08"]);
 });
 
 test("a passing lesson schedules only correctly answered new items at Good interval", () => {
@@ -67,6 +80,34 @@ test("a failed lesson leaves every new item New and unscheduled", () => {
   assert.equal(progress.passedLessons[lesson.id], undefined);
 });
 
+test("replaying a passed lesson does not reset an item's review history", () => {
+  const progress = createProgress();
+  const lesson = {
+    id: "lesson:test:replay",
+    newItems: ["kana:a", "kana:i", "kana:u"],
+    testPrompts: ["kana:a", "kana:i", "kana:u", "kana:e", "kana:o"]
+  };
+  const knownItem = {
+    state: "known",
+    nextReviewAt: 123456,
+    intervalDays: 30,
+    ease: 2.7,
+    reps: 6,
+    successfulReviewDates: ["2026-12-01", "2026-12-03", "2026-12-05"]
+  };
+  progress.items["kana:a"] = knownItem;
+
+  gradeLessonTest(progress, lesson, {
+    "kana:a": true,
+    "kana:i": true,
+    "kana:u": true,
+    "kana:e": true,
+    "kana:o": false
+  });
+
+  assert.deepEqual(progress.items["kana:a"], knownItem);
+});
+
 test("Test out requires 80 percent and schedules correctly answered items only", () => {
   const progress = createProgress();
   const unit = {
@@ -87,8 +128,43 @@ test("Test out requires 80 percent and schedules correctly answered items only",
 
   assert.deepEqual(result, { correct: 4, total: 5, passed: true });
   assert.equal(progress.passedUnits[unit.id], true);
+  assert.deepEqual(progress.unitTestOutAttempts[unit.id], {
+    count: 1,
+    lastScore: 4,
+    total: 5,
+    lastAttemptAt: 1000,
+    lastPassed: true,
+    lastPassedAt: 1000
+  });
   assert.equal(progress.items["kana:o"], undefined);
   assert.equal(progress.items["kana:a"].nextReviewAt, 1000 + NEW_CARD_INTERVALS.good);
+});
+
+test("a failed Test out attempt is recorded without unlocking the unit", () => {
+  const progress = createProgress();
+  const unit = {
+    id: "unit:test-fail",
+    testOut: { itemSet: "all-new-items", passPercent: 80 },
+    lessons: [{ newItems: ["kana:a", "kana:i", "kana:u", "kana:e", "kana:o"] }]
+  };
+  const result = gradeUnitTestOut(progress, unit, {
+    "kana:a": true,
+    "kana:i": true,
+    "kana:u": true,
+    "kana:e": false,
+    "kana:o": false
+  }, 2000);
+
+  assert.deepEqual(result, { correct: 3, total: 5, passed: false });
+  assert.deepEqual(progress.unitTestOutAttempts[unit.id], {
+    count: 1,
+    lastScore: 3,
+    total: 5,
+    lastAttemptAt: 2000,
+    lastPassed: false
+  });
+  assert.equal(progress.passedUnits[unit.id], undefined);
+  assert.deepEqual(progress.items, {});
 });
 
 test("Known requires Good or Easy reviews on three different local study days", () => {

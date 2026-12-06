@@ -6,6 +6,7 @@
     "./data/meet-words.json",
     "./data/sources.json",
     "./data/kanjivg.json",
+    "./data/manifest.json",
     "./data/NOTICE.md",
     "./data/strokes/03042.svg",
     "./data/strokes/03044.svg",

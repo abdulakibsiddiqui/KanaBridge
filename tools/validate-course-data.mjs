@@ -125,6 +125,7 @@ for (const required of [
   "./data/meet-words.json",
   "./data/sources.json",
   "./data/kanjivg.json",
+  "./data/manifest.json",
   "./data/NOTICE.md"
 ]) {
   check(manifestAssets.has(required), `Offline manifest is missing ${required}`);

@@ -1,46 +1,46 @@
-# KanaBridge (日本語 Bridge)
+# KanaBridge — Hiragana course
 
-A lightweight Japanese learning web app (static HTML/CSS/JS) with translation, kana practice, and spaced-repetition flashcards.
+KanaBridge is a phone-first Japanese course. Phase 1 implements the Hiragana unit: Meet, tracing practice, five-prompt Tests, Test out, spaced review, progress, and source credits. Course content is loaded from `/data`; the app does not bundle demo lesson arrays in its JavaScript.
 
-## Features
-- **Smart Translator (`翻訳`)**: English ↔ Japanese translation with romaji, English meaning, TTS (Listen / Slow), quick phrases, history, and “Save to Flashcards”.
-  - Works out of the box using a built-in phrasebook + free translation APIs.
-  - Optional Gemini API key (stored locally in your browser) for richer notes.
-  - Backend-ready: frontend can call a configured `/api/translate` proxy when deployed.
-- **Kana Lab (`仮名`)**: Hiragana/Katakana chart with click-to-hear pronunciation, memory tips, and quiz modes (Kana→Romaji / Romaji→Kana, script filter).
-- **Study / SRS (`学習`)**: Flashcard decks (Greetings, Travel, Food, Numbers, Daily Life, Verbs, Saved Phrases) with spaced repetition ratings (Again/Hard/Good/Easy), due-today mode, progress stats, search, and typing-answer mode.
-- **Review session**: start a 10-card session and get a summary (reviewed, accuracy, correct, again).
-- **Progress & backup**: local progress persistence (`localStorage`) + Export/Import JSON backup.
-- **PWA-ready**: manifest + service worker for install/offline app-shell caching (translation still needs internet).
+The Translator is currently a small external side-tool link. It is not part of the course or required to use it. If an API-backed translator is integrated later, API credentials must stay on the server and requests should go through `/server`.
 
-## Run Locally
-```bash
+## Run locally
+
+Serve the repository over HTTP so ES modules and the service worker work:
+
+```powershell
 python -m http.server 4173
 ```
-Then open `http://localhost:4173`.
 
-> Tip: use a local server (not `file://`) so the service worker / PWA features can register.
+Open `http://localhost:4173`. On the first online visit, the service worker caches the app shell, course JSON, license notice, and KanjiVG stroke SVGs for offline lessons.
 
-## Backend (deploy prep)
-The frontend supports an optional backend translation endpoint via `window.KANABRIDGE_CONFIG`.
+## Course data
 
-1. Copy `config.example.js` to `config.js` and set your API URL.
-2. Include `config.js` before `app.js` in `index.html`.
-3. Implement `POST /api/translate` that accepts:
-   ```json
-   { "text": "hello", "direction": "en-ja" }
-   ```
-   and returns:
-   ```json
-   { "translation": "...", "romaji": "...", "note": "...", "englishMeaning": "...", "source": "Backend" }
-   ```
+- `data/kana.json` — stable Unicode-based Hiragana IDs and standard Hepburn readings.
+- `data/lessons.json` — ordered lessons, new item IDs, separate five-item test prompts, and unit Test out rules.
+- `data/meet-words.json` — sourced JMdict example words and lesson-specific readings.
+- `data/kanjivg.json` and `data/strokes/` — licensed stroke-order mappings and SVGs.
+- `data/sources.json`, `data/NOTICE.md` — versions, attribution, and license details.
+- `data/manifest.json` — offline precache list.
 
-See `server/translate-proxy.example.mjs` for a minimal Node example (Gemini proxy).
+Run the checks after changing course content or progress logic:
 
-## Project structure
-- `index.html` — UI structure
-- `styles.css` — styles/theme
-- `app.js` — app logic (translator, kana, SRS, sessions, backup, PWA registration)
-- `data.js` — kana + vocab decks + phrasebook
-- `sw.js` / `manifest.webmanifest` / `icons/` — PWA assets
-- `server/` — backend proxy example (deploy prep)
+```powershell
+node tools/validate-course-data.mjs
+node --test tools/course-core.test.mjs
+node --check app.js
+```
+
+`tools/import-jmdict-meets.mjs` and `tools/import-kanjivg.mjs` are reproducible import tools. They keep source data and licensing metadata explicit; review generated content before publishing it.
+
+## Progress and privacy
+
+Progress and preferences stay in browser `localStorage`. Each new item's daily allowance is consumed when its Meet step starts. A passed Test schedules correctly answered new items for their first review; Good/Easy reviews on three distinct study days make an item Known. No learner progress is sent to a server.
+
+## Main files
+
+- `index.html`, `styles.css`, `app.js` — course UI and interactions.
+- `course-core.mjs` — daily Meet accounting, unlocks, assessment, and review scheduling.
+- `data/` — sourced content and licenses.
+- `tools/` — content import, validation, and focused tests.
+- `sw.js`, `manifest.webmanifest`, `icons/` — offline/PWA support.

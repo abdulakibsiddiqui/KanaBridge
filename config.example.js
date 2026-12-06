@@ -1,9 +1,5 @@
-// Copy this pattern into a `config.js` file (or inject at deploy time)
-// and include it before app.js in index.html:
-//
-// <script src="config.js"></script>
-// <script src="data.js"></script>
-// <script src="app.js"></script>
+// Example endpoint configuration for a future server-backed Translator.
+// This course app does not load this file. Never put API credentials in browser code.
 
 window.KANABRIDGE_CONFIG = {
   // When you deploy a backend, point this to your translation endpoint.

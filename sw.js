@@ -1,72 +1,56 @@
-/* KanaBridge service worker (app-shell caching for offline use) */
-const CACHE_NAME = "kanabridge-v6";
+const CACHE_NAME = "kanabridge-hiragana-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
-  "./data.js",
+  "./course-core.mjs",
   "./manifest.webmanifest",
   "./icons/icon.svg"
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const response = await fetch("./data/manifest.json");
+    if (!response.ok) throw new Error(`Course asset manifest returned ${response.status}.`);
+    const manifest = await response.json();
+    if (!Array.isArray(manifest.assets)) throw new Error("Course asset manifest has no assets array.");
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll([...new Set([...APP_SHELL, ...manifest.assets])]);
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((key) =>
+      key.startsWith("kanabridge-") && key !== CACHE_NAME
+    ).map((key) => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener("fetch", (event) => {
-  const req = event.request;
-  if (req.method !== "GET") return;
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
 
-  const url = new URL(req.url);
-  const isSameOrigin = url.origin === self.location.origin;
-
-  // Network-first for translation/API calls (always try fresh)
-  const isApi = url.pathname.startsWith("/api/") ||
-    url.hostname.includes("googleapis.com") ||
-    url.hostname.includes("mymemory.translated.net") ||
-    url.hostname.includes("translate.googleapis.com");
-  if (isApi) {
-    event.respondWith(
-      fetch(req).catch(() => caches.match(req))
-    );
-    return;
-  }
-
-  // Cache-first for same-origin app shell/static assets
-  if (isSameOrigin) {
-    event.respondWith(
-      caches.match(req).then((cached) => {
-        if (cached) return cached;
-        return fetch(req).then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-          return res;
-        }).catch(() => caches.match("./index.html"));
-      })
-    );
-    return;
-  }
-
-  // For cross-origin (fonts etc.): stale-while-revalidate
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      const fetchPromise = fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-        return res;
-      }).catch(() => cached);
-      return cached || fetchPromise;
-    })
-  );
+  event.respondWith((async () => {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+    try {
+      return await fetch(request);
+    } catch {
+      if (request.mode === "navigate") {
+        const appShell = await caches.match("./index.html");
+        if (appShell) return appShell;
+      }
+      return new Response(`Offline: ${url.pathname} is not cached.`, {
+        status: 503,
+        headers: { "Content-Type": "text/plain; charset=utf-8" }
+      });
+    }
+  })());
 });

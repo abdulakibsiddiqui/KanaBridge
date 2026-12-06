@@ -6,7 +6,7 @@
 
 Turn KanaBridge from a collection of practice demos into a sequential Japanese course. The course path is the primary experience; lookup and translation are secondary tools. Every Japanese word, sentence, reading, and stroke illustration shown as course content must have a verified source and recorded license. Do not generate or invent Japanese course content. Kana characters come from Unicode and use standard Hepburn romanization; English memory tips are original text for the user to review.
 
-The current app is a static HTML/CSS/JavaScript app. Its learning content is currently embedded in `data.js` as starter/demo arrays, progress is stored in browser storage, and `server/` contains a translation-proxy example rather than a production service. The course data must be separated from application logic.
+The app is a static HTML/CSS/JavaScript app. Course data is stored separately under `/data`, progress is stored in browser storage, and `server/` contains a translation-proxy example rather than a production service. The course path is the primary experience; the Translator is an external side-tool link.
 
 ## 2. Course structure and progression
 
