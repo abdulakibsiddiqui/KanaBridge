@@ -1,6 +1,6 @@
 # KanaBridge Course Plan
 
-**Status:** Revised plan for review; planning only. Do not begin implementation until the user gives an explicit OK.
+**Status:** Phase 1 approved and in progress. Implement Hiragana only; Katakana, First words, and sentences remain out of scope until the user reviews Phase 1.
 
 ## 1. Product direction
 
@@ -10,18 +10,20 @@ The current app is a static HTML/CSS/JavaScript app. Its learning content is cur
 
 ## 2. Course structure and progression
 
-Every scored Test contains exactly five prompts and passes at **80% or higher (at least 4 of 5 correct)**. Kana lessons introduce 3–5 new kana/forms at a time, grouped by natural rows or kana families; when fewer than five new items are introduced, the Test fills its remaining prompts with previously taught review items. Word lessons introduce five new words and test those five. The first Hiragana lesson is initially unlocked. A lesson unlocks only after the preceding lesson passes; the next unit unlocks after the current unit's final lesson passes. Failed lessons remain available to retry.
+Every scored Test contains exactly five prompts and passes at **80% or higher (at least 4 of 5 correct)**. In `/data/lessons.json`, keep each lesson's `newItems` (3–5 newly introduced stable IDs) separate from `testPrompts` (exactly five stable IDs). Test prompts may include the current lesson's new items and items introduced by earlier lessons; they must never reference items from locked later lessons. The validator must enforce these constraints and valid, unique references. Kana lessons introduce 3–5 new kana/forms at a time, grouped by natural rows or kana families. Word lessons, when built later, introduce five new words and test those five. The first Hiragana lesson is initially unlocked. A lesson unlocks only after the preceding lesson passes; the next unit unlocks after the current unit's final lesson passes. Failed lessons remain available to retry.
 
 | Unit | Unique learning items | Lesson layout |
 |---|---:|---|
-| Hiragana | Basic kana, dakuten/handakuten forms, small っ, and combo kana (きゃ etc.) | Teach basic kana in natural rows, then voiced/semi-voiced forms, small forms, and combinations. Each lesson introduces 3–5 new items. |
-| Katakana | Basic kana, dakuten/handakuten forms, small っ, and combo kana (キャ etc.) | Same progression and lesson sizing as Hiragana, using natural rows/families. |
+| Hiragana | Basic kana, dakuten/handakuten forms, small っ, and a combo-kana pattern | Teach basic kana in natural rows, then voiced/semi-voiced forms and small forms. Teach combo kana as one pattern with a few examples, not as 33 separate learning items. Each lesson introduces 3–5 items. |
+| Katakana | Basic kana, dakuten/handakuten forms, small ッ, and a combo-kana pattern | Same progression and lesson sizing as Hiragana, using natural rows/families. Build only after Hiragana is reviewed. |
 | First words | 50 sourced words | 10 lessons of five unique words. Only use readings made from kana already taught. |
 | Core vocab 300 | 300 sourced words | 60 lessons of five unique words. Present words in kana first; defer kanji spellings to a later stage. |
 
-Review prompts reuse original stable IDs; they do not create duplicate learning items or consume the new-item allowance again. Kana lessons follow natural rows for the base scripts and group voiced forms and combinations by their corresponding kana row/family. Small っ and the small や/ゆ/よ forms are taught before combo-kana lessons. Each newly introduced kana/form has a Meet example word sourced from JMdict whose reading uses only kana already taught (including the current lesson); if a suitable sourced word is unavailable, do not invent one—hold that item for curation.
+Review prompts reuse original stable IDs; they do not create duplicate learning items. Kana lessons follow natural rows for the base script and group voiced forms by their corresponding kana row. Small っ and small や/ゆ/よ are introduced before the combo-kana pattern. Teach that pattern with a few examples; do not create 33 separate combo learning IDs. Each newly introduced kana/form may have a Meet example word sourced from JMdict whose reading uses only kana already taught (including the current lesson); if a suitable sourced word is unavailable, omit it and report the gap rather than inventing one.
 
-The daily new-item limit is a learner setting of **5, 10, or 20**, defaulting to **10**, across the entire course, not per unit or deck. Already-seen learning/review items do not count against it. Once the limit is reached, the learner can still complete due reviews or explicitly choose **Practice anyway** to continue into otherwise unlocked new lessons; those new items count toward a visible over-limit total. The override does not bypass lesson prerequisites. Dictionary lookup alone does not mark an item seen or consume the allowance.
+The daily new-item limit is a learner setting of **5, 10, or 20**, defaulting to **10**, across the entire course, not per unit or deck. Count a new item when its Meet step starts, at most once per stable ID per learner-local study day; persist that start even if the learner leaves or fails the lesson. Repeatedly opening the same item's Meet on the same day does not count it twice. Once the limit is reached, the learner can still complete due reviews or explicitly choose **Practice anyway** to continue into otherwise unlocked new lessons; those Meet starts count toward a visible over-limit total. The override does not bypass lesson prerequisites. Dictionary lookup alone does not mark an item seen or consume the allowance.
+
+Each unit offers **Test out**. It assesses the unit's complete set of itemized learning IDs, requires 80% to pass, and can unlock the next unit without passing every lesson. On a passing Test out, correctly answered new items become Learning with their initial Good interval; missed items remain New. Test out has no Meet step, so it does not create daily Meet starts.
 
 ## 3. Content files and stable identity
 
@@ -30,9 +32,12 @@ Serve course content from versioned JSON under `/data/`. The app must load conte
 - `/data/kana.json` — Unicode code points/sequences, script, standard Hepburn reading, lesson grouping, and KanjiVG stroke-art references.
 - `/data/words.json` — selected headwords, readings, senses, and provenance.
 - `/data/sentences.json` — sourced sentence text, translations, contributor, and license metadata.
-- `/data/lessons.json` — unit order, lesson order, five item references per lesson, and unlock sequence.
+- `/data/lessons.json` — unit/lesson order, each lesson's 3–5 `newItems`, separate five-entry `testPrompts`, Test out item set, and unlock sequence.
 - `/data/sources.json` — dataset versions, source URLs, licenses, attribution text, retrieval date, and source-file checksums.
 - `/data/kanjivg.json` (or an equivalent asset manifest) — KanjiVG character-to-stroke-art references for kana and, later, kanji.
+- `/data/manifest.json` — offline asset list covering every course JSON file and stroke SVG.
+- `/data/NOTICE.md` — visible/source-package license and attribution notice.
+- `/tools/` — reproducible content import and validation scripts; do not put these in `/data/`.
 
 IDs are permanent, namespaced, and independent of display text or ordering:
 
@@ -41,7 +46,7 @@ IDs are permanent, namespaced, and independent of display text or ordering:
 - Sentences: `sentence:tatoeba:<Tatoeba-sentence-id>`
 - Lessons: `lesson:<unit-key>:<stable-sequence>`
 
-Keep the upstream source ID and per-record attribution alongside each sourced record. Store license and version metadata per source/record rather than treating mixed-source files as having one implicit license. Validate required fields, unique IDs, valid lesson references, five scored slots per lesson, and provenance before publishing data.
+Keep the upstream source ID and per-record attribution alongside each sourced record. Store license and version metadata per source/record rather than treating mixed-source files as having one implicit license. Validate required fields, unique IDs, valid lesson references, 3–5 `newItems`, exactly five `testPrompts`, prompt eligibility by lesson order, and provenance before publishing data.
 
 Use Unicode code points/sequences as the canonical kana identity and standard Hepburn romanization for readings; do not copy a third-party kana chart. English memory tips must be original and reviewed by the user. Do not carry forward unsourced demo mnemonics or examples. KanjiVG is the separate, licensed source for stroke-order artwork, not for the kana inventory or romanization.
 
@@ -91,7 +96,7 @@ Persist progress by stable item ID, not array index or translated text. Each ite
 - **Learning:** attempted but not yet mastered; has a `nextReviewAt` date.
 - **Known:** mastered; continues to receive spaced reviews and retains a `nextReviewAt` date. A lapse returns the item to Learning.
 
-Move an item to Known after **three successful Good/Easy reviews on three different study days**. Again/Hard do not count toward mastery; a failed/Again response returns the item to Learning. Use the existing new-card starting intervals where appropriate (Again: 10 minutes; Hard: 1 day; Good: 3 days; Easy: 7 days), grow later intervals with a 180-day cap, and persist the actual next review timestamp. The selected 5/10/20 new-item limit is keyed to the learner's study-day boundary (device-local timezone by default) and counts each stable item ID at most once per day; Practice anyway records and displays any over-limit new items.
+Move an item to Known after **three successful Good/Easy reviews on three different study days**. Again/Hard do not count toward mastery; a failed/Again response returns the item to Learning. A new item remains New until its lesson Test is passed. Only after a passing lesson Test, each correctly answered new item becomes Learning and gets its first review at the Good interval (3 days); missed items remain New. Use the existing later review ratings/interval growth with a 180-day cap and persist the actual next review timestamp. The selected 5/10/20 new-item limit is keyed to the learner's study-day boundary (device-local timezone by default) and counts each Meet-started stable item ID at most once per day; Practice anyway records and displays any over-limit Meet starts.
 
 Persist lesson attempts, score, pass timestamp, and item progress in a versioned progress record. Derive unlocks from passed lessons so changing course ordering cannot silently grant access. Migrate existing progress only where it can be mapped to stable item IDs; keep saved translator phrases separate from the curated course.
 
@@ -110,6 +115,10 @@ Persist lesson attempts, score, pass timestamp, and item progress in a versioned
 - **Test:** Five scored prompts. Pass at 4/5 or better (80%); otherwise keep the lesson available to retry. Use taught review items to fill test slots when a kana lesson introduces fewer than five new items.
 - **Stroke animation:** Use the ordered paths from the relevant KanjiVG SVG. For combo kana, play the component kana in sequence. Do not draw or approximate missing artwork.
 - **Audio behavior:** Use Japanese browser TTS where available; show the stated fallback when no Japanese voice is installed.
+- **Meet-start accounting:** Persist the daily new-item count when each item's Meet begins, not when the lesson or Test finishes. A failed Test does not erase the count.
+- **Progress on Test:** Do not create a review date or Learning state on Meet/Practice. After the lesson Test passes, assign a 3-day Good-sized first review only to new items answered correctly in that Test.
+- **Test out:** Offer a cumulative assessment for the unit's itemized IDs at the same 80% threshold. Record the assessment result; on pass, schedule correctly answered new items as Learning at the initial Good interval and unlock the next unit.
+- **Offline:** The service worker must precache all `/data` JSON assets and every referenced KanjiVG stroke SVG, using `/data/manifest.json` as the asset list so lessons remain available offline.
 
 ## 8. Translator and legacy demo scope
 
@@ -119,10 +128,9 @@ If translation uses a provider API key, the browser must never store or send the
 
 ## 9. Delivery sequence and approval gates
 
-1. **Wait for the user's explicit OK to build.** This document records the approved scope and revisions; it does not authorize implementation by itself.
-2. Lock the exact JMdict and Tatoeba releases and verify provenance, source licenses, and attribution before importing any records. Use Unicode/Hepburn for kana and KanjiVG for kana stroke art.
-3. Build the Hiragana unit end to end first: data, Meet, Practice, Test, Review, Progress, and Path. Validate the complete flow and show it to the user for review.
-4. Pause for the user's review of Hiragana. Do not begin Katakana until the user has seen and accepted the Hiragana delivery.
-5. Add Katakana end to end, then First words, then Core vocab 300, preserving the same sourced-content and validation requirements.
-6. Move Translator to the side-tool location and keep all API keys server-side if a provider is used.
-7. Verify stable IDs, every record's provenance, lesson prerequisites and five-prompt Tests, the 80% pass threshold, daily setting and Practice anyway behavior, Known-state rule, audio fallback, data migration, and visible credits before release.
+1. Implement only Hiragana for this phase. Lock source versions and verify provenance, licenses, and attribution before importing records. Use Unicode/Hepburn for kana, KanjiVG for stroke art, and JMdict for any Meet words.
+2. Build the Hiragana unit end to end: data, Meet, Practice, Test, Review, Progress, and Path. Add Test out, the `/data` license notice, `/tools` import/validation scripts, and offline caching of data and stroke SVGs.
+3. Validate stable IDs and data provenance; `newItems`/`testPrompts` shape; lesson prerequisites; 80% pass and Test out; Meet-start daily accounting; first-review timing; Known-state rules; audio fallback; and offline loading.
+4. Show Hiragana to the user and pause. Do not begin Katakana, First words, or sentences until the user reviews and approves the Hiragana phase.
+5. After that approval, add Katakana, then First words, then Core vocab 300, preserving the same sourcing and validation requirements.
+6. Keep Translator as a small side-tool link and route any required API key through `/server`, never browser storage.
