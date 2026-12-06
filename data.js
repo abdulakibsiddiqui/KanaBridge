@@ -80,41 +80,56 @@ const KANA_DATA = [
 
 const VOCAB_DECKS = {
   greetings: [
-    { jp: "おはようございます", romaji: "Ohayō gozaimasu", en: "Good morning (polite)", note: "Use with teachers, coworkers, or strangers." },
-    { jp: "こんにちは", romaji: "Konnichiwa", en: "Hello / Good afternoon", note: "Standard daytime greeting." },
-    { jp: "こんばんは", romaji: "Konbanwa", en: "Good evening", note: "Used after sunset." },
-    { jp: "ありがとうございます", romaji: "Arigatō gozaimasu", en: "Thank you very much", note: "Drop 'gozaimasu' for casual 'Arigatō'." },
-    { jp: "すみません", romaji: "Sumimasen", en: "Excuse me / I'm sorry", note: "Essential for getting attention or apologizing lightly." },
-    { jp: "はじめまして", romaji: "Hajimemashite", en: "Nice to meet you", note: "Said when meeting someone for the first time." },
-    { jp: "はい / いいえ", romaji: "Hai / Iie", en: "Yes / No", note: "'Hai' also means 'I understand' or 'Here you go'." },
-    { jp: "おやすみなさい", romaji: "Oyasuminasai", en: "Good night", note: "Said before going to sleep." }
-  ],
+    { id: "greetings-01", jp: "おはようございます", romaji: "Ohayō gozaimasu", en: "Good morning (polite)", note: "Use with teachers, coworkers, or strangers." },
+    { id: "greetings-02", jp: "こんにちは", romaji: "Konnichiwa", en: "Hello / Good afternoon", note: "Standard daytime greeting." },
+    { id: "greetings-03", jp: "こんばんは", romaji: "Konbanwa", en: "Good evening", note: "Used after sunset." },
+    { id: "greetings-04", jp: "ありがとうございます", romaji: "Arigatō gozaimasu", en: "Thank you very much", note: "Drop 'gozaimasu' for casual 'Arigatō'." },
+    { id: "greetings-05", jp: "すみません", romaji: "Sumimasen", en: "Excuse me / I'm sorry", note: "Essential for getting attention or apologizing lightly." },
+    { id: "greetings-06", jp: "はじめまして", romaji: "Hajimemashite", en: "Nice to meet you", note: "Said when meeting someone for the first time." },
+    { id: "greetings-07", jp: "はい / いいえ", romaji: "Hai / Iie", en: "Yes / No", note: "'Hai' also means 'I understand' or 'Here you go'." },
+    { id: "greetings-08", jp: "おやすみなさい", romaji: "Oyasuminasai", en: "Good night", note: "Said before going to sleep." }],
   travel: [
-    { jp: "駅はどこですか？", romaji: "Eki wa doko desu ka?", en: "Where is the train station?", note: "'...wa doko desu ka?' means 'Where is ...?'" },
-    { jp: "いくらですか？", romaji: "Ikura desu ka?", en: "How much is it?", note: "Handy in any shop or market." },
-    { jp: "これをください", romaji: "Kore o kudasai", en: "This one, please", note: "Point at something and say this to buy or order." },
-    { jp: "英語を話せますか？", romaji: "Eigo o hanasemasu ka?", en: "Do you speak English?", note: "'Eigo' = English language." },
-    { jp: "わかりません", romaji: "Wakarimasen", en: "I don't understand", note: "Polite negative of 'wakarimasu' (to understand)." },
-    { jp: "トイレはどこですか？", romaji: "Toire wa doko desu ka?", en: "Where is the restroom?", note: "'Toire' comes from 'toilet'." },
-    { jp: "助けてください", romaji: "Tasukete kudasai", en: "Please help me", note: "Useful in urgent situations." }
-  ],
+    { id: "travel-01", jp: "駅はどこですか？", romaji: "Eki wa doko desu ka?", en: "Where is the train station?", note: "'...wa doko desu ka?' means 'Where is ...?'" },
+    { id: "travel-02", jp: "いくらですか？", romaji: "Ikura desu ka?", en: "How much is it?", note: "Handy in any shop or market." },
+    { id: "travel-03", jp: "これをください", romaji: "Kore o kudasai", en: "This one, please", note: "Point at something and say this to buy or order." },
+    { id: "travel-04", jp: "英語を話せますか？", romaji: "Eigo o hanasemasu ka?", en: "Do you speak English?", note: "'Eigo' = English language." },
+    { id: "travel-05", jp: "わかりません", romaji: "Wakarimasen", en: "I don't understand", note: "Polite negative of 'wakarimasu' (to understand)." },
+    { id: "travel-06", jp: "トイレはどこですか？", romaji: "Toire wa doko desu ka?", en: "Where is the restroom?", note: "'Toire' comes from 'toilet'." },
+    { id: "travel-07", jp: "助けてください", romaji: "Tasukete kudasai", en: "Please help me", note: "Useful in urgent situations." }],
   food: [
-    { jp: "いただきます", romaji: "Itadakimasu", en: "Let's eat (lit. I humbly receive)", note: "Always said before starting a meal." },
-    { jp: "ごちそうさまでした", romaji: "Gochisōsama deshita", en: "Thank you for the meal", note: "Said after finishing your meal." },
-    { jp: "お水をお願いします", romaji: "Omizu o onegaishimasu", en: "Water, please", note: "'...o onegaishimasu' is a polite way to request something." },
-    { jp: "おいしいです！", romaji: "Oishii desu!", en: "It's delicious!", note: "Complimenting the chef or food." },
-    { jp: "お会計をお願いします", romaji: "Okaikei o onegaishimasu", en: "Check / bill, please", note: "Said when ready to pay at a restaurant." },
-    { jp: "メニューをください", romaji: "Menyū o kudasai", en: "Menu, please", note: "'Menyū' is katakana for menu." }
-  ],
+    { id: "food-01", jp: "いただきます", romaji: "Itadakimasu", en: "Let's eat (lit. I humbly receive)", note: "Always said before starting a meal." },
+    { id: "food-02", jp: "ごちそうさまでした", romaji: "Gochisōsama deshita", en: "Thank you for the meal", note: "Said after finishing your meal." },
+    { id: "food-03", jp: "お水をお願いします", romaji: "Omizu o onegaishimasu", en: "Water, please", note: "'...o onegaishimasu' is a polite way to request something." },
+    { id: "food-04", jp: "おいしいです！", romaji: "Oishii desu!", en: "It's delicious!", note: "Complimenting the chef or food." },
+    { id: "food-05", jp: "お会計をお願いします", romaji: "Okaikei o onegaishimasu", en: "Check / bill, please", note: "Said when ready to pay at a restaurant." },
+    { id: "food-06", jp: "メニューをください", romaji: "Menyū o kudasai", en: "Menu, please", note: "'Menyū' is katakana for menu." }],
   numbers: [
-    { jp: "一 / 二 / 三", romaji: "Ichi / Ni / San", en: "1 / 2 / 3", note: "Basic counting numbers." },
-    { jp: "四 / 五 / 六", romaji: "Yon (Shi) / Go / Roku", en: "4 / 5 / 6", note: "'Yon' is preferred over 'shi' in everyday speech." },
-    { jp: "七 / 八 / 九 / 十", romaji: "Nana (Shichi) / Hachi / Kyū / Jū", en: "7 / 8 / 9 / 10", note: "Combine tens + ones, e.g. 12 = jū-ni." },
-    { jp: "今日", romaji: "Kyō", en: "Today", note: "Time words usually don't need a particle." },
-    { jp: "明日", romaji: "Ashita", en: "Tomorrow", note: "Also read 'asu' in formal speech." },
-    { jp: "今、何時ですか？", romaji: "Ima, nanji desu ka?", en: "What time is it now?", note: "'Ima' = now, 'nanji' = what hour." }
-  ]
-};
+    { id: "numbers-01", jp: "一 / 二 / 三", romaji: "Ichi / Ni / San", en: "1 / 2 / 3", note: "Basic counting numbers." },
+    { id: "numbers-02", jp: "四 / 五 / 六", romaji: "Yon (Shi) / Go / Roku", en: "4 / 5 / 6", note: "'Yon' is preferred over 'shi' in everyday speech." },
+    { id: "numbers-03", jp: "七 / 八 / 九 / 十", romaji: "Nana (Shichi) / Hachi / Kyū / Jū", en: "7 / 8 / 9 / 10", note: "Combine tens + ones, e.g. 12 = jū-ni." },
+    { id: "numbers-04", jp: "今日", romaji: "Kyō", en: "Today", note: "Time words usually don't need a particle." },
+    { id: "numbers-05", jp: "明日", romaji: "Ashita", en: "Tomorrow", note: "Also read 'asu' in formal speech." },
+    { id: "numbers-06", jp: "今、何時ですか？", romaji: "Ima, nanji desu ka?", en: "What time is it now?", note: "'Ima' = now, 'nanji' = what hour." }],
+  daily: [
+    { id: "daily-01", jp: "\u304a\u306f\u3088\u3046", romaji: "Ohayou", en: "Morning (casual)", note: "Casual version of ohayou gozaimasu." },
+    { id: "daily-02", jp: "\u304a\u3084\u3059\u307f", romaji: "Oyasumi", en: "Good night (casual)", note: "Casual version of oyasuminasai." },
+    { id: "daily-03", jp: "\u3054\u3081\u3093\u306a\u3055\u3044", romaji: "Gomen nasai", en: "I'm sorry", note: "Polite apology for a mistake." },
+    { id: "daily-04", jp: "\u3060\u3044\u3058\u3087\u3046\u3076", romaji: "Daijoubu", en: "It's okay / I'm fine", note: "Very common in daily conversation." },
+    { id: "daily-05", jp: "\u3059\u3054\u3044", romaji: "Sugoi", en: "Amazing / Great", note: "Casual praise; can express surprise." },
+    { id: "daily-06", jp: "\u305f\u306e\u3057\u3044", romaji: "Tanoshii", en: "Fun / Enjoyable", note: "Useful for describing experiences." },
+    { id: "daily-07", jp: "\u307b\u3093\u3068\u3046\uff1f", romaji: "Hontou?", en: "Really?", note: "Natural reaction in conversation." },
+    { id: "daily-08", jp: "\u3061\u3087\u3063\u3068\u307e\u3063\u3066", romaji: "Chotto matte", en: "Wait a moment", note: "Casual; add 'kudasai' for polite form." }
+  ],
+  verbs: [
+    { id: "verbs-01", jp: "\u305f\u3079\u308b", romaji: "Taberu", en: "To eat", note: "Ru-verb. Example: \u30d1\u30f3\u3092\u305f\u3079\u308b (eat bread)." },
+    { id: "verbs-02", jp: "\u306e\u3080", romaji: "Nomu", en: "To drink", note: "U-verb. Example: \u307f\u305a\u3092\u306e\u3080 (drink water)." },
+    { id: "verbs-03", jp: "\u3044\u304f", romaji: "Iku", en: "To go", note: "Irregular in te-form: \u3044\u3063\u3066." },
+    { id: "verbs-04", jp: "\u307f\u308b", romaji: "Miru", en: "To see / watch", note: "Ru-verb. Example: \u3048\u3044\u304c\u3092\u307f\u308b." },
+    { id: "verbs-05", jp: "\u304d\u304f", romaji: "Kiku", en: "To listen / ask", note: "Context decides meaning." },
+    { id: "verbs-06", jp: "\u306f\u306a\u3059", romaji: "Hanasu", en: "To speak", note: "Example: \u306b\u307b\u3093\u3054\u3092\u306f\u306a\u3059 (speak Japanese)." },
+    { id: "verbs-07", jp: "\u3079\u3093\u304d\u3087\u3046\u3059\u308b", romaji: "Benkyou suru", en: "To study", note: "Suru-verb (noun + suru)." },
+    { id: "verbs-08", jp: "\u304b\u3046", romaji: "Kau", en: "To buy", note: "U-verb. Example: \u304a\u307f\u3084\u3052\u3092\u304b\u3046." }
+  ]};
 
 // Built-in instant phrasebook for common English -> Japanese phrases (works offline too)
 const BUILTIN_PHRASES = {
