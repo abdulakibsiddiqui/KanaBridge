@@ -6,8 +6,6 @@ import {
   applyReviewRating,
   createProgress,
   getMeetStartCount,
-  getCombinedDueItems,
-  migrateProgress,
   gradeLessonTest,
   gradeUnitTestOut,
   recordStudyDay,
@@ -24,31 +22,6 @@ test("daily new-item cap is recorded at Meet start and counts an ID once per day
   assert.equal(getMeetStartCount(progress, day), 1);
   assert.equal(startMeet(progress, "kana:b", 1, true, day).started, true);
   assert.equal(getMeetStartCount(progress, day), 2);
-});
-
-test("combined reviews deduplicate IDs, filter by course, and ignore unavailable courses", () => {
-  const progress = createProgress();
-  progress.items["kana:hiragana:a"] = { state: "learning", nextReviewAt: 1, intervalDays: 3 };
-  progress.items["kana:katakana:a"] = { state: "known", nextReviewAt: 1, intervalDays: 5 };
-  const courses = [
-    { id: "course:hira", items: [{ id: "kana:hiragana:a" }] },
-    { id: "course:kata", items: [{ id: "kana:katakana:a" }, { id: "kana:hiragana:a" }] },
-    { id: "course:offline", items: null }
-  ];
-  assert.deepEqual(getCombinedDueItems(progress, courses, 10).map((x) => x.itemId), ["kana:hiragana:a", "kana:katakana:a"]);
-  assert.deepEqual(getCombinedDueItems(progress, courses, 10, "course:kata").map((x) => x.itemId), ["kana:katakana:a", "kana:hiragana:a"]);
-  assert.deepEqual(getCombinedDueItems(progress, [{ id: "course:empty", items: [] }], 10), []);
-});
-
-test("legacy progress migration keeps a recovery copy and item history", () => {
-  const old = createProgress();
-  old.items["kana:hiragana:a"] = { state: "known", nextReviewAt: 123, intervalDays: 7 };
-  const migrated = migrateProgress(old);
-  assert.equal(migrated.version, 2);
-  assert.deepEqual(migrated.courseProgress["course:hiragana"].items, old.items);
-  assert.deepEqual(migrated.migrationBackup.items, old.items);
-  assert.equal(old.version, 1);
-  assert.deepEqual(migrateProgress(migrated), migrated);
 });
 
 test("study days are stored once per local day", () => {

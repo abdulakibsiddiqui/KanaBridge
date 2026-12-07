@@ -13,7 +13,6 @@ const mnemonicsData = await readJson("mnemonics.json");
 const kanjivg = await readJson("kanjivg.json");
 const sources = await readJson("sources.json");
 const manifest = await readJson("manifest.json");
-const registry = await readJson("courses.json");
 const errors = [];
 const check = (condition, message) => {
   if (!condition) errors.push(message);
@@ -23,22 +22,11 @@ const items = new Map();
 for (const item of kana.items) {
   check(!items.has(item.id), `Duplicate kana ID: ${item.id}`);
   items.set(item.id, item);
-  check(/^kana:hiragana:[0-9a-f]+$/.test(item.id), `Invalid globally namespaced item ID: ${item.id}`);
   check(item.id === `kana:hiragana:${item.codepoint.slice(2)}`, `Unexpected kana ID: ${item.id}`);
   check(item.character.codePointAt(0).toString(16) === item.codepoint.slice(2), `Code point mismatch: ${item.id}`);
   check(item.kind === "sokuon" ? item.hepburn === null : typeof item.hepburn === "string", `Invalid Hepburn value: ${item.id}`);
   check(typeof kanjivg.strokes[item.id] === "string", `Missing KanjiVG mapping: ${item.id}`);
 }
-check(Array.isArray(registry.courses), "Course registry must contain courses");
-const courseIds = new Set();
-for (const course of registry.courses ?? []) {
-  check(/^course:[a-z0-9-]+$/.test(course.id), `Invalid course ID: ${course.id}`);
-  check(!courseIds.has(course.id), `Duplicate course ID: ${course.id}`);
-  courseIds.add(course.id);
-  check(typeof course.displayName === "string" && Boolean(course.description), `Missing course metadata: ${course.id}`);
-  if (course.available) check(Boolean(course.content?.kana && course.content?.lessons), `Available course is missing content references: ${course.id}`);
-}
-check(courseIds.has("course:hiragana"), "Existing Hiragana course is not registered");
 
 const lessonsById = new Map();
 const itemLessonIndex = new Map();
@@ -167,7 +155,6 @@ for (const required of [
   "./data/sources.json",
   "./data/kanjivg.json",
   "./data/manifest.json",
-  "./data/courses.json",
   "./data/NOTICE.md"
 ]) {
   check(manifestAssets.has(required), `Offline manifest is missing ${required}`);

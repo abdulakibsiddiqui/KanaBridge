@@ -211,34 +211,6 @@ export function getDueItemIds(progress, now = Date.now()) {
     .map(([itemId]) => itemId);
 }
 
-// Resolve due reviews across registered course item collections. IDs are globally
-// unique, so the Map also guarantees one review per item when courses overlap.
-export function getCombinedDueItems(progress, courses, now = Date.now(), courseId = null) {
-  const records = new Map();
-  for (const course of courses ?? []) {
-    if (!course || (courseId && course.id !== courseId) || !Array.isArray(course.items)) continue;
-    for (const item of course.items) {
-      const entry = progress.items?.[item.id];
-      if (entry && ["learning", "known"].includes(entry.state) && Number.isFinite(entry.nextReviewAt) && entry.nextReviewAt <= now) {
-        records.set(item.id, { courseId: course.id, itemId: item.id, item, progress: entry });
-      }
-    }
-  }
-  return [...records.values()];
-}
-
-export function migrateProgress(saved) {
-  if (saved?.version === 2 && saved.courseProgress?.["course:hiragana"]?.items) return structuredClone(saved);
-  if (!saved || typeof saved !== "object" || saved.version !== 1 || !saved.items || typeof saved.items !== "object") {
-    throw new Error("Unsupported progress format; original data must be retained.");
-  }
-  // Keep the legacy fields and a full copy as recovery data. Item IDs already
-  // include a script namespace and remain globally unique.
-  const migrated = { ...saved, version: 2, migrationBackup: structuredClone(saved), courseProgress: { "course:hiragana": { items: structuredClone(saved.items) } } };
-  if (!migrated.migrationBackup.items || !migrated.courseProgress["course:hiragana"].items) throw new Error("Progress migration validation failed.");
-  return migrated;
-}
-
 export function formatReviewTime(timestamp, now = Date.now()) {
   const remaining = timestamp - now;
   if (remaining <= 0) return "Due now";
