@@ -3,11 +3,13 @@ import {
   createProgress,
   formatReviewTime,
   getDueItemIds,
+  getCombinedDueItems,
   getMeetStartCount,
   gradeLessonTest,
   gradeUnitTestOut,
   isLessonUnlocked,
   localDayKey,
+  migrateProgress,
   recordStudyDay,
   startMeet
 } from "./course-core.mjs";
@@ -25,6 +27,8 @@ let meetWordsData;
 let mnemonicsData;
 let kanjiVGData;
 let sourcesData;
+let courseRegistry;
+let activeCourseId = "course:hiragana";
 let progress;
 let activeScreen = "path";
 let reviewSession = null;
@@ -70,7 +74,7 @@ function showAppStatus(message, isError = false) {
 }
 
 function normalizeProgress(saved) {
-  if (!saved || typeof saved !== "object" || saved.version !== 1) {
+  if (!saved || typeof saved !== "object" || ![1, 2].includes(saved.version)) {
     throw new Error("Saved course progress has an unsupported format.");
   }
   const fresh = createProgress();
@@ -103,7 +107,18 @@ function loadProgress() {
   }
   if (!raw) return createProgress();
   try {
-    return normalizeProgress(JSON.parse(raw));
+    const parsed = JSON.parse(raw);
+    if (parsed.version === 1) {
+      const backupKey = `${STORAGE_KEY}_backup_v1`;
+      if (!localStorage.getItem(backupKey)) localStorage.setItem(backupKey, raw);
+      const migrated = normalizeProgress(migrateProgress(parsed));
+      const serialized = JSON.stringify(migrated);
+      // Validate before replacing the legacy record; backup remains available.
+      normalizeProgress(JSON.parse(serialized));
+      localStorage.setItem(STORAGE_KEY, serialized);
+      return migrated;
+    }
+    return normalizeProgress(parsed);
   } catch (error) {
     showAppStatus(`Saved progress could not be read: ${error.message}. New progress will be kept separately.`, true);
     return createProgress();
@@ -112,6 +127,11 @@ function loadProgress() {
 
 function saveProgress() {
   try {
+    progress.courseProgress ??= {};
+    progress.courseProgress[activeCourseId] ??= { items: {} };
+    progress.courseProgress[activeCourseId].items = Object.fromEntries(
+      Object.entries(progress.items).filter(([id]) => dataById?.has(id))
+    );
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
     return true;
   } catch (error) {
@@ -138,7 +158,7 @@ function itemFor(itemId) {
 
 function currentLesson() {
   const session = progress.lessonSession;
-  if (!session || session.type !== "lesson") return null;
+  if (!session || session.type !== "lesson" || (session.courseId && session.courseId !== activeCourseId)) return null;
   return lessonById.get(session.lessonId) ?? null;
 }
 
@@ -184,6 +204,22 @@ function getPassedCount() {
 }
 
 function renderPath() {
+  const course = courseRegistry?.courses.find((entry) => entry.id === activeCourseId);
+  if (course) {
+    byId("path-title").textContent = course.displayName;
+    byId("course-select").value = course.id;
+    const label = course.displayName;
+    byId("path-progressbar").setAttribute("aria-label", `${label} item progress`);
+    byId("lesson-unit-label").textContent = label.toUpperCase();
+    byId("course-select").replaceChildren(...courseRegistry.courses.map((entry) => {
+      const option = document.createElement("option");
+      option.value = entry.id;
+      option.textContent = entry.available ? entry.displayName : `${entry.displayName} (coming soon)`;
+      option.disabled = !entry.available;
+      return option;
+    }));
+    byId("course-select").value = course.id;
+  }
   const limit = progress.settings.dailyNewLimit;
   const dailyCount = getMeetStartCount(progress);
   const dueItems = getDueItemIds(progress);
@@ -258,6 +294,7 @@ function startLesson(lessonId, retry = false) {
   } else {
     progress.lessonSession = newLessonSession(lessonId);
   }
+  progress.lessonSession.courseId = activeCourseId;
   saveProgress();
   setScreen("lesson");
   renderLesson();
@@ -586,7 +623,8 @@ function renderTest(promptIds, session, type) {
   byId("test-step").classList.remove("hidden");
   byId("meet-step").classList.add("hidden");
   byId("practice-step").classList.add("hidden");
-  byId("lesson-title").textContent = type === "test-out" ? "Hiragana test out" : lesson.title;
+  const courseName = courseRegistry.courses.find((course) => course.id === activeCourseId)?.displayName ?? "Course";
+  byId("lesson-title").textContent = type === "test-out" ? `${courseName} test out` : lesson.title;
   byId("lesson-phase-label").textContent = type === "test-out" ? "Test out" : "Test";
   byId("lesson-step-count").textContent = `${session.testIndex + 1} of ${promptIds.length}`;
   byId("lesson-position").textContent = type === "test-out"
@@ -736,9 +774,10 @@ function revealStrokeReplay() {
 }
 
 function dueReviewItems() {
-  return getDueItemIds(progress).sort((left, right) =>
-    progress.items[left].nextReviewAt - progress.items[right].nextReviewAt
-  );
+  const eligible = [{ id: activeCourseId, items: kanaData.items }];
+  return getCombinedDueItems(progress, eligible)
+    .sort((left, right) => left.progress.nextReviewAt - right.progress.nextReviewAt)
+    .map((record) => record.itemId);
 }
 
 function renderReview() {
@@ -814,7 +853,7 @@ function renderProgress() {
     ["New", states.new],
     ["Learning", states.learning],
     ["Known", states.known]
-  ].map(([label, count]) => `<div class="progress-stat"><span>${label}</span><strong>${count}</strong><span>Hiragana items</span></div>`).join("");
+  ].map(([label, count]) => `<div class="progress-stat"><span>${label}</span><strong>${count}</strong><span>${courseRegistry.courses.find((course) => course.id === activeCourseId)?.displayName ?? "Course"} items</span></div>`).join("");
 
   const studyDays = new Set(progress.studyDays);
   let streak = 0;
@@ -1172,6 +1211,17 @@ async function startServiceWorker() {
 }
 
 function attachEvents() {
+  byId("course-select").addEventListener("change", async (event) => {
+    const requested = event.target.value;
+    try {
+      await loadCourse(requested);
+      renderPath();
+      renderProgress();
+    } catch (error) {
+      event.target.value = activeCourseId;
+      showAppStatus(error.message, true);
+    }
+  });
   for (const button of $$("[data-screen-target]")) {
     button.addEventListener("click", () => setScreen(button.dataset.screenTarget));
   }
@@ -1187,7 +1237,7 @@ function attachEvents() {
     } else if (getDueItemIds(progress).length) {
       setScreen("review");
     } else {
-      showAppStatus("Hiragana lessons are complete. You can review due items or take Test out.");
+      showAppStatus(`${courseRegistry.courses.find((course) => course.id === activeCourseId)?.displayName ?? "Course"} lessons are complete. You can review due items or take Test out.`);
     }
   });
   byId("test-out-btn").addEventListener("click", startTestOut);
@@ -1293,14 +1343,12 @@ function setFatalError(error) {
 
 async function init() {
   try {
-    [kanaData, lessonsData, meetWordsData, mnemonicsData, kanjiVGData, sourcesData] = await Promise.all([
-      fetchJson("./data/kana.json"),
-      fetchJson("./data/lessons.json"),
-      fetchJson("./data/meet-words.json"),
-      fetchJson("./data/mnemonics.json"),
-      fetchJson("./data/kanjivg.json"),
-      fetchJson("./data/sources.json")
-    ]);
+    courseRegistry = await fetchJson("./data/courses.json");
+    try {
+      const remembered = localStorage.getItem(`${STORAGE_KEY}_active_course`);
+      if (remembered && courseRegistry.courses.some((course) => course.id === remembered && course.available)) activeCourseId = remembered;
+    } catch { /* Course selection is optional when storage is unavailable. */ }
+    await loadCourse(activeCourseId);
     dataById = new Map(kanaData.items.map((item) => [item.id, item]));
     wordsById = new Map(meetWordsData.words.map((word) => [word.id, word]));
     meetExamplesByKana = new Map(meetWordsData.examples.map((example) => [example.kanaId, example]));
@@ -1335,6 +1383,27 @@ async function init() {
   } catch (error) {
     setFatalError(error);
   }
+}
+
+async function loadCourse(courseId) {
+  const selected = courseRegistry.courses.find((course) => course.id === courseId && course.available);
+  if (!selected) throw new Error("The selected course is unavailable.");
+  const [nextKana, nextLessons, nextWords, nextMnemonics, nextStrokes, nextSources] = await Promise.all([
+    fetchJson(selected.content.kana), fetchJson(selected.content.lessons), fetchJson(selected.content.meetWords),
+    fetchJson(selected.content.mnemonics), fetchJson(selected.content.strokes), fetchJson(selected.content.sources)
+  ]);
+  const nextUnit = nextLessons.units[0];
+  if (!nextUnit || !Array.isArray(nextKana.items)) throw new Error(`Course content is incomplete: ${selected.id}`);
+  activeCourseId = selected.id;
+  try { localStorage.setItem(`${STORAGE_KEY}_active_course`, selected.id); } catch { /* Progress remains available in memory. */ }
+  kanaData = nextKana; lessonsData = nextLessons; meetWordsData = nextWords;
+  mnemonicsData = nextMnemonics; kanjiVGData = nextStrokes; sourcesData = nextSources;
+  dataById = new Map(kanaData.items.map((item) => [item.id, item]));
+  wordsById = new Map(meetWordsData.words.map((word) => [word.id, word]));
+  meetExamplesByKana = new Map(meetWordsData.examples.map((example) => [example.kanaId, example]));
+  mnemonicsById = new Map(mnemonicsData.items.map((entry) => [entry.kanaId, entry.tip]));
+  unit = nextUnit;
+  lessonById = new Map(unit.lessons.map((lesson) => [lesson.id, lesson]));
 }
 
 if (document.readyState === "loading") {

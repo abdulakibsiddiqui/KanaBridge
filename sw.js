@@ -1,4 +1,4 @@
-const CACHE_NAME = "kanabridge-course-hiragana-v5";
+const CACHE_NAME = "kanabridge-course-v6";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -24,9 +24,8 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((key) =>
-      !key.startsWith("kanabridge-") || key !== CACHE_NAME
-    ).map((key) => caches.delete(key)));
+    await Promise.all(keys.filter((key) => key.startsWith("kanabridge-") && key !== CACHE_NAME)
+      .map((key) => caches.delete(key)));
     await self.clients.claim();
   })());
 });

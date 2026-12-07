@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "assets": [
     "./data/kana.json",
+    "./data/courses.json",
     "./data/lessons.json",
     "./data/meet-words.json",
     "./data/MEET-WORDS-REVIEW.md",
